@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI-First / AI-Augmented / AI-Assisted — Portfolio Evaluation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #1a1612;
+    --ink-soft: #3d342a;
+    --paper: #f5f1e8;
+    --paper-deep: #ede6d4;
+    --rule: #1a1612;
+    --muted: #6b5d4d;
+    --accent: #b8430f;
+    --accent-text: #8a2f08;
+    --accent-soft: rgba(184, 67, 15, 0.10);
+    --accent-faint: rgba(184, 67, 15, 0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #2a2520; }
+
+  /* === 1080×1080 canvas for LinkedIn === */
+  .canvas {
+    width: 1080px;
+    height: 1080px;
+    background: var(--paper);
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      radial-gradient(at 12% 8%, var(--paper-deep), transparent 45%),
+      radial-gradient(at 90% 95%, rgba(184, 67, 15, 0.07), transparent 50%);
+    background-size: 220px 220px, auto, auto;
+    margin: 32px auto;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    position: relative;
+    color: var(--ink);
+    font-family: "Fraunces", Georgia, serif;
+    padding: 56px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* === Legend strip (subtle, replaces title chrome) === */
+  .legend-strip {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-bottom: 24px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .legend-strip .lg-item { display: flex; align-items: center; gap: 7px; }
+  .legend-strip .swatch { width: 12px; height: 12px; border-radius: 1px; }
+  .legend-strip .swatch.human { background: var(--ink); }
+  .legend-strip .swatch.ai { background: var(--accent); }
+
+  /* === 3-column comparison === */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,0.4);
+  }
+  .col {
+    padding: 26px 22px 24px;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+  }
+  .col:last-child { border-right: none; }
+  .col.first-stance-real {
+    background: var(--accent-faint);
+    position: relative;
+  }
+  .col.first-stance-real::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  .col .stance-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .col .stance-name {
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 72, "wght" 600;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: -0.005em;
+  }
+  .col.first-stance-real .stance-name { color: var(--accent-text); }
+
+  .col .stance-tagline {
+    font-family: "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-variation-settings: "opsz" 36;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    min-height: 40px;
+  }
+
+  /* === Actor row === */
+  .actor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(26, 22, 18, 0.18);
+    border-bottom: 1px solid rgba(26, 22, 18, 0.18);
+    margin-bottom: 14px;
+  }
+  .actor-row .actor-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .actor-row .actor-mix {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+  }
+  .actor-row .bar {
+    height: 9px;
+    border-radius: 1px;
+  }
+  .actor-row .bar.human { background: var(--ink); }
+  .actor-row .bar.ai { background: var(--accent); }
+  .actor-row .actor-mix.assisted .bar.human { flex: 8; }
+  .actor-row .actor-mix.assisted .bar.ai { flex: 2; }
+  .actor-row .actor-mix.augmented .bar.human { flex: 5; }
+  .actor-row .actor-mix.augmented .bar.ai { flex: 5; }
+  .actor-row .actor-mix.first .bar.human { flex: 1.5; }
+  .actor-row .actor-mix.first .bar.ai { flex: 8.5; }
+
+  /* === Flow list === */
+  .flow {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    flex: 1;
+  }
+  .flow li {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 8px 0 8px 22px;
+    position: relative;
+    color: var(--ink);
+    border-bottom: 1px dashed rgba(26, 22, 18, 0.14);
+  }
+  .flow li:last-child { border-bottom: none; }
+  .flow li::before {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    width: 18px;
+  }
+  .flow li.h::before {
+    content: "H";
+    color: var(--ink);
+  }
+  .flow li.a::before {
+    content: "AI";
+    color: var(--accent);
+    font-size: 9px;
+    top: 9px;
+  }
+  .flow li.h { font-weight: 500; }
+  .flow li.a { color: var(--ink-soft); }
+
+  /* === Persona sub-block (AI-First column only) === */
+  .persona-block {
+    margin: 8px 0;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.55);
+    border-left: 2px solid var(--accent);
+    border-bottom: 1px dashed rgba(26, 22, 18, 0.14);
+  }
+  .persona-block .pb-head {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .persona-block ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .persona-block li {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 12.5px;
+    line-height: 1.35;
+    padding: 2.5px 0;
+    color: var(--ink);
+  }
+  .persona-block li strong {
+    font-variation-settings: "opsz" 36, "wght" 600;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .persona-block li .role {
+    color: var(--ink-soft);
+    font-style: italic;
+    font-variation-settings: "opsz" 36;
+  }
+
+  /* === Bottom verdict === */
+  .col .verdict {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(26, 22, 18, 0.30);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .col .verdict strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .col.first-stance-real .verdict strong { color: var(--accent-text); }
+</style>
+</head>
+<body>
+
+<div class="canvas">
+
+  <!-- Subtle legend strip (replaces stripped title chrome) -->
+  <div class="legend-strip">
+    <div class="lg-item"><span class="swatch human"></span>Human acts</div>
+    <div class="lg-item"><span class="swatch ai"></span>AI acts</div>
+  </div>
+
+  <div class="columns">
+
+    <!-- ============ COL 1: AI-ASSISTED ============ -->
+    <div class="col">
+      <p class="stance-label">Stance 1</p>
+      <h3 class="stance-name">AI-Assisted</h3>
+      <p class="stance-tagline">Human does the work. AI helps on demand.</p>
+
+      <div class="actor-row">
+        <span class="actor-label">Loop</span>
+        <div class="actor-mix assisted">
+          <div class="bar human"></div>
+          <div class="bar ai"></div>
+        </div>
+      </div>
+
+      <ol class="flow">
+        <li class="h">I open ChatGPT</li>
+        <li class="h">Paste my holdings</li>
+        <li class="h">Type "what should I do?"</li>
+        <li class="a">AI writes a generic answer</li>
+        <li class="h">I read · I decide · I act</li>
+      </ol>
+
+      <p class="verdict"><strong>Useful tool</strong> · Bottleneck: me</p>
+    </div>
+
+    <!-- ============ COL 2: AI-AUGMENTED ============ -->
+    <div class="col">
+      <p class="stance-label">Stance 2</p>
+      <h3 class="stance-name">AI-Augmented</h3>
+      <p class="stance-tagline">AI does the work. Human reviews every output before action.</p>
+
+      <div class="actor-row">
+        <span class="actor-label">Loop</span>
+        <div class="actor-mix augmented">
+          <div class="bar human"></div>
+          <div class="bar ai"></div>
+        </div>
+      </div>
+
+      <ol class="flow">
+        <li class="a">System scores each holding</li>
+        <li class="h">I review every score</li>
+        <li class="a">System drafts each signal</li>
+        <li class="h">I approve / reject every signal</li>
+        <li class="h">I act on what I approved</li>
+      </ol>
+
+      <p class="verdict"><strong>Faster than me</strong> · Bottleneck: still me</p>
+    </div>
+
+    <!-- ============ COL 3: AI-FIRST ============ -->
+    <div class="col first-stance-real">
+      <p class="stance-label">Stance 3</p>
+      <h3 class="stance-name">AI-First</h3>
+      <p class="stance-tagline">AI is the default actor. Humans only where actions are irreversible.</p>
+
+      <div class="actor-row">
+        <span class="actor-label">Loop</span>
+        <div class="actor-mix first">
+          <div class="bar human"></div>
+          <div class="bar ai"></div>
+        </div>
+      </div>
+
+      <ol class="flow">
+        <li class="h">I drop monthly holdings statement</li>
+
+        <li style="border-bottom: none; padding: 4px 0 0; list-style: none;">
+          <div class="persona-block">
+            <p class="pb-head">AI personas run the review</p>
+            <ul>
+              <li><strong>CAS Ingestor</strong> <span class="role">— parse statement, strip PII</span></li>
+              <li><strong>Equity Analyst</strong> <span class="role">— per-stock enrichment + signal</span></li>
+              <li><strong>Fund Analyst</strong> <span class="role">— per-MF enrichment + signal</span></li>
+              <li><strong>Cross-Check Auditor</strong> <span class="role">— overlap, style drift, contradictions</span></li>
+              <li><strong>Signal Composer</strong> <span class="role">— per-holding final verdict</span></li>
+              <li><strong>Cadence Guardian</strong> <span class="role">— tracks monthly run-frequency</span></li>
+              <li><strong>Report Renderer</strong> <span class="role">— HTML output</span></li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="h">Output: "Hold / Trim / Buy" decisions per holding</li>
+        <li class="h">Not yet automated into trading — I act manually</li>
+      </ol>
+
+      <p class="verdict"><strong>Different system</strong> · Bottleneck: gone from review</p>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

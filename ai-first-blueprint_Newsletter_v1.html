@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-First Application Development — Codifying a Discipline</title>
+<meta name="description" content="A two-stage thinking tool that turns a raw problem statement into an AI-First Design Blueprint and a developer-ready PRD. Discipline anchored in PRD v4. Validated on four real intakes.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #1a1612;
+    --ink-soft: #3d342a;
+    --paper: #f5f1e8;
+    --paper-deep: #ede6d4;
+    --paper-card: #fbf8f0;
+    --rule: #1a1612;
+    --rule-soft: rgba(26,22,18,0.18);
+    --muted: #6b5d4d;
+    --accent: #b8430f;
+    --accent-text: #8a2f08;
+    --accent-soft: rgba(184, 67, 15, 0.10);
+    --accent-faint: rgba(184, 67, 15, 0.04);
+    --good: #2f6b3a;
+    --warn: #a07310;
+    --max: 760px;
+    --max-wide: 980px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-variation-settings: "opsz" 14, "SOFT" 50;
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      radial-gradient(at 20% 0%, var(--paper-deep), transparent 50%),
+      radial-gradient(at 90% 100%, rgba(184, 67, 15, 0.06), transparent 55%);
+    background-size: 220px 220px, auto, auto;
+    background-attachment: fixed, fixed, fixed;
+  }
+
+  .progress {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    z-index: 50;
+    transition: transform 0.05s linear;
+  }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  .wrap-wide { max-width: var(--max-wide); margin: 0 auto; padding: 0 24px; }
+
+  /* Masthead */
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 0 16px;
+    margin-bottom: 64px;
+  }
+  .masthead .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 16px; flex-wrap: wrap;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .masthead .brand { font-weight: 600; }
+  .masthead .meta { color: var(--muted); }
+
+  /* Hero */
+  .hero { padding: 24px 0 56px; }
+  .eyebrow {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent-text); font-weight: 600;
+    margin-bottom: 22px;
+  }
+  h1.title {
+    font-weight: 500;
+    font-variation-settings: "opsz" 144, "SOFT" 30;
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 28px;
+  }
+  h1.title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-text);
+  }
+  .dek {
+    font-size: clamp(19px, 2.1vw, 22px);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 640px;
+    margin: 0 0 36px;
+  }
+  .byline {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--rule-soft);
+    padding-top: 16px;
+  }
+  .byline strong { color: var(--ink); font-weight: 600; }
+
+  /* TL;DR card */
+  .tldr {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    padding: 28px 32px 24px;
+    margin: 8px 0 80px;
+    box-shadow: 6px 6px 0 var(--paper-deep);
+  }
+  .tldr .label {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent-text); font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .tldr ul { padding-left: 0; list-style: none; margin: 0; }
+  .tldr li {
+    padding: 10px 0 10px 28px;
+    border-bottom: 1px dotted var(--rule-soft);
+    position: relative;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .tldr li:last-child { border-bottom: 0; }
+  .tldr li::before {
+    content: "→";
+    position: absolute; left: 0; top: 10px;
+    color: var(--accent); font-weight: 600;
+  }
+  .tldr li b { font-weight: 600; }
+
+  /* Sections */
+  section { padding: 56px 0; }
+  section + section { border-top: 1px solid var(--rule-soft); }
+
+  h2 {
+    font-weight: 500;
+    font-variation-settings: "opsz" 80;
+    font-size: clamp(28px, 3.6vw, 38px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  .section-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px; letter-spacing: 0.12em;
+    color: var(--accent-text); font-weight: 500;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .lede {
+    font-size: 19px; line-height: 1.55; color: var(--ink-soft);
+    max-width: 640px;
+    margin: 18px 0 36px;
+  }
+  h3 {
+    font-weight: 600;
+    font-size: 21px;
+    margin: 28px 0 8px;
+    letter-spacing: -0.005em;
+  }
+  p { margin: 0 0 16px; }
+  p strong { font-weight: 600; }
+
+  /* Spectrum diagram */
+  .spectrum {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    padding: 32px;
+    margin: 24px 0 32px;
+  }
+  .spectrum-svg { width: 100%; height: auto; display: block; }
+  .spectrum-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: 24px;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 14px;
+  }
+  .spectrum-grid .col {
+    padding: 16px 18px;
+    border-left: 1px solid var(--rule-soft);
+  }
+  .spectrum-grid .col:first-child { border-left: 0; }
+  .spectrum-grid .col.pri {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+  .spectrum-grid .col h4 {
+    margin: 0 0 8px; font-weight: 600; font-size: 14px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .spectrum-grid .col.pri h4 { color: var(--accent-text); }
+  .spectrum-grid .col p { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 0; }
+
+  /* Pillars grid */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0;
+    border: 1px solid var(--rule);
+    margin: 24px 0 16px;
+    background: var(--paper-card);
+  }
+  .pillar {
+    padding: 28px 24px 26px;
+    border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .pillar:last-child { border-right: 0; }
+  .pillar .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px; color: var(--accent-text); font-weight: 500;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .pillar .icon { margin-bottom: 14px; }
+  .pillar h3 { margin: 0 0 10px; font-size: 18px; line-height: 1.25; }
+  .pillar p { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 8px; font-family: "Inter", system-ui, sans-serif; }
+  .pillar .ref {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px; color: var(--muted);
+    margin-top: 12px;
+  }
+
+  @media (min-width: 760px) {
+    .pillars { grid-template-columns: repeat(3, 1fr); }
+    .pillar:nth-child(3) { border-right: 0; }
+    .pillar:nth-child(4), .pillar:nth-child(5) { border-bottom: 0; }
+  }
+
+  /* Pipeline flow */
+  .pipeline {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    padding: 32px;
+    margin: 24px 0;
+  }
+  .pipeline-svg { width: 100%; height: auto; display: block; }
+
+  /* Output use cards */
+  .uses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .use {
+    border: 1px solid var(--rule);
+    padding: 20px;
+    background: var(--paper-card);
+  }
+  .use h4 {
+    margin: 0 0 8px; font-weight: 600; font-size: 15px;
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--accent-text);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .use p { font-size: 14px; font-family: "Inter", system-ui, sans-serif; color: var(--ink-soft); line-height: 1.5; margin: 0; }
+
+  /* Timeline */
+  .timeline {
+    margin: 24px 0;
+    border-left: 2px solid var(--accent);
+    padding-left: 24px;
+  }
+  .step {
+    margin-bottom: 24px; position: relative;
+  }
+  .step::before {
+    content: "";
+    position: absolute;
+    left: -30px; top: 6px;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 3px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .step .when {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px; letter-spacing: 0.08em;
+    color: var(--accent-text); font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .step h4 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+  .step p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); font-family: "Inter", system-ui, sans-serif; }
+
+  /* Reference runs */
+  .runs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .run {
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    padding: 22px;
+  }
+  .run .domain {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .run h4 { margin: 0 0 12px; font-weight: 600; font-size: 18px; }
+  .run dl {
+    margin: 0; font-family: "Inter", system-ui, sans-serif;
+    font-size: 13px; line-height: 1.5;
+  }
+  .run dt {
+    color: var(--muted); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-size: 10px; margin-top: 8px;
+  }
+  .run dd { margin: 2px 0 0; color: var(--ink); }
+  .run .verdict {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--good);
+    color: white;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-top: 14px;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  /* Status block */
+  .status {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    margin: 24px 0;
+  }
+  .status > div {
+    padding: 24px 26px;
+  }
+  .status .done {
+    background: rgba(47, 107, 58, 0.08);
+    border-right: 1px solid var(--rule);
+  }
+  .status .next { background: rgba(160, 115, 16, 0.08); }
+  .status h4 {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 12px; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 600;
+    margin: 0 0 14px;
+  }
+  .status .done h4 { color: var(--good); }
+  .status .next h4 { color: var(--warn); }
+  .status ul {
+    margin: 0; padding-left: 0; list-style: none;
+    font-family: "Inter", system-ui, sans-serif; font-size: 14px; line-height: 1.55;
+  }
+  .status li {
+    padding: 4px 0 4px 22px; position: relative; color: var(--ink-soft);
+  }
+  .status .done li::before {
+    content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700;
+  }
+  .status .next li::before {
+    content: "○"; position: absolute; left: 0; color: var(--warn); font-weight: 700;
+  }
+  @media (max-width: 600px) {
+    .status { grid-template-columns: 1fr; }
+    .status .done { border-right: 0; border-bottom: 1px solid var(--rule); }
+  }
+
+  /* Pull quote */
+  .pull {
+    font-family: "Fraunces", serif;
+    font-variation-settings: "opsz" 120;
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(22px, 3vw, 28px);
+    line-height: 1.35;
+    color: var(--ink);
+    border-left: 4px solid var(--accent);
+    padding: 8px 0 8px 28px;
+    margin: 40px 0;
+    max-width: 640px;
+  }
+  .pull cite {
+    display: block;
+    font-style: normal; font-size: 12px;
+    font-family: "Inter", system-ui, sans-serif;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 12px;
+    font-weight: 500;
+  }
+
+  /* Final card */
+  .closer {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px 40px;
+    margin: 80px 0 40px;
+    border: 1px solid var(--ink);
+  }
+  .closer h2 { color: var(--paper); margin-bottom: 16px; }
+  .closer p { color: rgba(245,241,232,0.85); font-size: 17px; line-height: 1.55; max-width: 600px; }
+  .closer .meta {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid rgba(245,241,232,0.18);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px; color: rgba(245,241,232,0.6);
+  }
+
+  /* Footnotes */
+  footer.notes {
+    border-top: 1px solid var(--rule);
+    padding: 32px 0 64px;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 13px; color: var(--muted);
+  }
+  footer.notes h4 {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink); font-weight: 600; margin: 0 0 14px;
+  }
+  footer.notes ol {
+    padding-left: 22px; margin: 0;
+  }
+  footer.notes li { margin-bottom: 8px; line-height: 1.5; }
+  footer.notes code {
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+    background: var(--accent-faint); color: var(--accent-text);
+    padding: 1px 5px; border-radius: 2px;
+  }
+
+  /* Inline label pills (known/inferred/uncertain) */
+  .lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 2px;
+    vertical-align: 1px;
+  }
+  .lbl.known { background: rgba(47,107,58,0.15); color: var(--good); }
+  .lbl.inferred { background: rgba(160,115,16,0.15); color: var(--warn); }
+  .lbl.uncertain { background: rgba(184,67,15,0.15); color: var(--accent-text); }
+
+  /* Reading time chip */
+  .chip {
+    display: inline-block;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid var(--rule-soft);
+    color: var(--muted);
+    border-radius: 99px;
+    margin-right: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="row">
+      <span class="brand">Field Notes · Ram</span>
+      <span class="meta">Issue 01 · 2026-05-16 · 11 min read</span>
+    </div>
+  </header>
+
+  <section class="hero" style="padding-top: 0;">
+    <div class="eyebrow">A discipline for designing AI-first software</div>
+    <h1 class="title">AI-first development isn't a vibe.<br>It's a <em>codifiable</em> discipline.</h1>
+    <p class="dek">Most "AI projects" bolt AI onto a human workflow and call it transformation. This project is an attempt to codify what AI-first design actually requires — as a two-stage tool that turns any problem statement into a Blueprint and a developer-ready PRD, with quality gates that refuse to wave decoration through.</p>
+    <p class="byline"><strong>Project:</strong> AI-First Application Development Blueprint &nbsp;·&nbsp; <strong>Status:</strong> Discipline mature (PRD v4); tool implementation at v0.2 of 5 planned slices &nbsp;·&nbsp; <strong>Validation:</strong> Four real intakes, 6/6 fit signals, all 6 quality gates passed</p>
+  </section>
+
+  <aside class="tldr" aria-label="TL;DR">
+    <div class="label">If you read nothing else</div>
+    <ul>
+      <li><b>The defect is upstream of the spec.</b> Teams design "AI projects" by digitising a human workflow. The reframe — AI is the default actor, humans are the exceptions — has to happen before any code.</li>
+      <li><b>This project produces a tool that forces the reframe.</b> Stage 1 is a mandatory interrogation gate. Stage 2 runs seven analysis lenses + two orchestrators and emits two artifacts: a Design Blueprint and a developer-ready PRD.</li>
+      <li><b>Decoration becomes structurally detectable.</b> Every persona, capability, stored field, human intervention, and risk in the generated artifact must earn a row in a Runtime Contract Schema. No row, no element. The audit isn't taste — it's structural.</li>
+      <li><b>The discipline has been validated on four real intakes</b> — Brain Boost (child tutoring), Portfolio Evaluation (financial advisory), Signal Brief (research synthesis), Topic Briefer (learning). Each ~90 minutes of manual application. All passed.</li>
+      <li><b>The terminal artifact is a markdown PRD.</b> The tool deliberately doesn't write code, recommend a stack, or pick a vendor. It thinks before anyone builds.</li>
+    </ul>
+  </aside>
+</div>
+
+<!-- =========================================================== -->
+<!-- Section 1 — The spectrum                                    -->
+<!-- =========================================================== -->
+<div class="wrap">
+<section>
+  <div class="section-num">§ 01 — The category mistake</div>
+  <h2>Most "AI-first" products are not AI-first.</h2>
+  <p class="lede">There are three observable design stances. Only the third deserves the label. The difference isn't how much AI is used — it's how explicitly the human role is scoped.</p>
+
+  <div class="spectrum">
+    <svg class="spectrum-svg" viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" aria-label="The AI design stance spectrum">
+      <defs>
+        <linearGradient id="grad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stop-color="#6b5d4d" stop-opacity="0.25"/>
+          <stop offset="50%" stop-color="#a07310" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#b8430f" stop-opacity="0.85"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Axis -->
+      <line x1="60" y1="100" x2="700" y2="100" stroke="#1a1612" stroke-width="1.5"/>
+      <polygon points="700,100 690,95 690,105" fill="#1a1612"/>
+
+      <!-- Gradient fill bar -->
+      <rect x="60" y="92" width="640" height="16" fill="url(#grad)"/>
+
+      <!-- Stance markers -->
+      <g font-family="Inter, sans-serif" font-size="13" fill="#1a1612">
+        <!-- AI-assisted -->
+        <circle cx="160" cy="100" r="10" fill="#fbf8f0" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="160" y="135" text-anchor="middle" font-weight="600">AI-assisted</text>
+        <text x="160" y="153" text-anchor="middle" font-size="11" fill="#6b5d4d">Human does the work,</text>
+        <text x="160" y="167" text-anchor="middle" font-size="11" fill="#6b5d4d">AI helps</text>
+
+        <!-- AI-augmented -->
+        <circle cx="380" cy="100" r="10" fill="#fbf8f0" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="380" y="135" text-anchor="middle" font-weight="600">AI-augmented</text>
+        <text x="380" y="153" text-anchor="middle" font-size="11" fill="#6b5d4d">Shared; human supervises</text>
+        <text x="380" y="167" text-anchor="middle" font-size="11" fill="#6b5d4d">every output</text>
+
+        <!-- AI-First -->
+        <circle cx="600" cy="100" r="14" fill="#b8430f" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="600" y="138" text-anchor="middle" font-weight="700" fill="#8a2f08">AI-First</text>
+        <text x="600" y="156" text-anchor="middle" font-size="11" fill="#6b5d4d">AI by default; human only at</text>
+        <text x="600" y="170" text-anchor="middle" font-size="11" fill="#6b5d4d">scoped exception points</text>
+
+        <!-- Axis labels -->
+        <text x="60" y="80" font-size="10" font-weight="500" letter-spacing="1" fill="#6b5d4d">HUMAN-DEFAULT</text>
+        <text x="700" y="80" text-anchor="end" font-size="10" font-weight="500" letter-spacing="1" fill="#8a2f08">AI-DEFAULT</text>
+
+        <!-- Bottom annotation -->
+        <text x="380" y="40" text-anchor="middle" font-size="11" font-style="italic" fill="#6b5d4d">"how much AI is used" is the wrong axis.</text>
+        <text x="380" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1612">"who is the default actor" is the right one.</text>
+      </g>
+    </svg>
+
+    <div class="spectrum-grid">
+      <div class="col">
+        <h4>AI-assisted</h4>
+        <p>Human does everything; AI is a co-pilot. Example: an analyst writes a memo, asks an LLM to refine the prose.</p>
+      </div>
+      <div class="col">
+        <h4>AI-augmented</h4>
+        <p>"AI drafts, human approves." Every output is reviewed. The human is still in the routine loop — just supervising it.</p>
+      </div>
+      <div class="col pri">
+        <h4>AI-First</h4>
+        <p>AI drafts <b>and</b> sends. Humans handle a daily exceptions queue: regulatory, high-value, or ambiguity-flagged items only.</p>
+      </div>
+    </div>
+  </div>
+
+  <p>The most common failure mode: a team believes they're shipping AI-first because the system runs LLMs, but the workflow still defaults humans into routine execution. That's AI-augmented in disguise. The discipline below exists to make that disguise structurally detectable.</p>
+
+  <blockquote class="pull">
+    "A blueprint that defaults humans into routine execution loops is not AI-first — it must be reframed."
+    <cite>— from <code>CLAUDE.md</code>, project root</cite>
+  </blockquote>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 2 — Pillars                                         -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 02 — The five pillars</div>
+  <h2>What the discipline actually demands.</h2>
+  <p class="lede">Five structural commitments separate a real AI-first design from a decorative one. Each pillar is enforced by a specific functional requirement in the spec — not a heuristic, not a vibe.</p>
+
+  <div class="pillars" role="list">
+    <article class="pillar" role="listitem">
+      <div class="num">01</div>
+      <svg class="icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#b8430f" stroke-width="1.6"><circle cx="18" cy="18" r="13"/><path d="M12 16h12M12 21h8"/><circle cx="26" cy="13" r="3" fill="#b8430f" stroke="none"/></svg>
+      <h3>Interrogation before generation</h3>
+      <p>Stage 1 is a hard gate. Four to six structured questions cover domain, baseline, scale, human-sensitivity, and success. Synthesis check + forced-choice question must pass before Stage 2 unlocks.</p>
+      <div class="ref">PRD v4 · FR-1.1 → FR-1.5</div>
+    </article>
+
+    <article class="pillar" role="listitem">
+      <div class="num">02</div>
+      <svg class="icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#b8430f" stroke-width="1.6"><path d="M6 24l8-12 6 8 4-5 6 9"/><circle cx="14" cy="12" r="2" fill="#b8430f" stroke="none"/><circle cx="20" cy="20" r="2" fill="#b8430f" stroke="none"/><circle cx="24" cy="15" r="2" fill="#b8430f" stroke="none"/></svg>
+      <h3>The fit verdict counts signals</h3>
+      <p>Lens 1 emits FIT, EDGE, or WRONG-STANCE based on counted signals — not the designer's enthusiasm. WRONG-STANCE produces a labeled artifact; the discipline can refuse the framing.</p>
+      <div class="ref">PRD v4 · FR-2.2</div>
+    </article>
+
+    <article class="pillar" role="listitem">
+      <div class="num">03</div>
+      <svg class="icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#b8430f" stroke-width="1.6"><circle cx="9" cy="9" r="3"/><circle cx="27" cy="9" r="3"/><circle cx="27" cy="27" r="3"/><circle cx="9" cy="27" r="3"/><path d="M12 9h12M27 12v12M24 27H12M9 24V12"/></svg>
+      <h3>The named runtime loop</h3>
+      <p>Every Blueprint names the target product's runtime loop: ≤ 10 words, 4–8 steps. <b>No step is allowed to default to "must-be-human."</b> Humans are exception paths, not loop nodes.</p>
+      <div class="ref">PRD v4 · FR-4.1, FR-4.5, QG-1</div>
+    </article>
+
+    <article class="pillar" role="listitem">
+      <div class="num">04</div>
+      <svg class="icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#b8430f" stroke-width="1.6"><rect x="5" y="7" width="26" height="22" rx="1"/><path d="M5 13h26M11 7v22M21 13v16"/></svg>
+      <h3>The Runtime Contract Schema</h3>
+      <p>The central artifact. Every persona, capability, stored field, intervention, and risk earns a row that names the runtime decision it changes, the evidence used, the failure case, and a concrete proving test. Decoration becomes structurally detectable.</p>
+      <div class="ref">PRD v4 · §7.2, QG-2</div>
+    </article>
+
+    <article class="pillar" role="listitem">
+      <div class="num">05</div>
+      <svg class="icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#b8430f" stroke-width="1.6"><path d="M18 5l11 6v9c0 6-5 10-11 11-6-1-11-5-11-11v-9z"/><path d="M13 18l4 4 6-7"/></svg>
+      <h3>Six quality gates, audited twice</h3>
+      <p>The Quality Gate Auditor runs the gate post-Blueprint and again post-PRD. PASS or FIX with named failing criteria. Loops back upstream up to twice. No silent passes.</p>
+      <div class="ref">PRD v4 · §7.4, FR-10.1 → FR-10.4</div>
+    </article>
+  </div>
+
+  <p style="margin-top: 24px; font-size: 14px; color: var(--muted); font-family: 'Inter', sans-serif;">A sixth structural piece — Calibration Anchor Classes — applies whenever the system contains an AI evaluator persona. It defines four required anchor types (Strong, Fluent-but-weak, Guessing, Misconception-driven) so evaluator quality can be tested rather than asserted. <span class="lbl known">known</span></p>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 3 — How the application works                       -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 03 — How the tool works</div>
+  <h2>From a problem statement to a developer-ready PRD.</h2>
+  <p class="lede">One free-form problem statement in. Two markdown artifacts out, each ~2,000–6,000 words, each carrying a full Runtime Contract Schema. The pipeline never bypasses Stage 1.</p>
+
+  <div class="pipeline">
+    <svg class="pipeline-svg" viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" aria-label="Two-stage pipeline diagram">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a1612"/>
+        </marker>
+        <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8430f"/>
+        </marker>
+      </defs>
+
+      <!-- Input -->
+      <g>
+        <rect x="20" y="160" width="120" height="60" fill="#fbf8f0" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="80" y="186" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="13" fill="#1a1612">Problem</text>
+        <text x="80" y="204" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#6b5d4d">free-form text</text>
+      </g>
+      <line x1="140" y1="190" x2="180" y2="190" stroke="#1a1612" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Stage 1 -->
+      <g>
+        <rect x="180" y="120" width="180" height="140" fill="#b8430f" fill-opacity="0.08" stroke="#b8430f" stroke-width="1.5"/>
+        <text x="270" y="140" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#8a2f08">STAGE 1 · GATE</text>
+        <text x="270" y="166" text-anchor="middle" font-family="Fraunces,serif" font-weight="500" font-size="18" fill="#1a1612">Interrogation</text>
+        <line x1="210" y1="178" x2="330" y2="178" stroke="#b8430f" stroke-opacity="0.3"/>
+        <text x="270" y="198" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#3d342a">4–6 structured questions</text>
+        <text x="270" y="216" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#3d342a">≥ 1 disconfirming</text>
+        <text x="270" y="234" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#3d342a">Synthesis + forced choice</text>
+        <text x="270" y="252" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#8a2f08">REFUSES TO ADVANCE IF UNMET</text>
+      </g>
+      <line x1="360" y1="190" x2="400" y2="190" stroke="#b8430f" stroke-width="2" marker-end="url(#arrowAccent)"/>
+
+      <!-- Stage 2 -->
+      <g>
+        <rect x="400" y="50" width="280" height="280" fill="#fbf8f0" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="540" y="74" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#8a2f08">STAGE 2 · ANALYSIS</text>
+
+        <!-- Lenses -->
+        <g font-family="Inter,sans-serif" font-size="11" fill="#1a1612">
+          <rect x="418" y="92" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="107" font-weight="600">L1 · Reframer</text>
+          <text x="655" y="107" text-anchor="end" font-size="10" fill="#6b5d4d">FIT / EDGE / WRONG-STANCE</text>
+
+          <rect x="418" y="118" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="133" font-weight="600">L2 · Persona Mapper</text>
+          <text x="655" y="133" text-anchor="end" font-size="10" fill="#6b5d4d">3–9 personas + I/O</text>
+
+          <rect x="418" y="144" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="159" font-weight="600">L3 · Runtime Loop Architect</text>
+          <text x="655" y="159" text-anchor="end" font-size="10" fill="#6b5d4d">≤10 words, 4–8 steps</text>
+
+          <rect x="418" y="170" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="185" font-weight="600">L4 · Role Definer</text>
+          <text x="655" y="185" text-anchor="end" font-size="10" fill="#6b5d4d">Human Intervention Registry</text>
+
+          <rect x="418" y="196" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="211" font-weight="600">L5 · Capability Specifier</text>
+          <text x="655" y="211" text-anchor="end" font-size="10" fill="#6b5d4d">R1–R4, tools, memory</text>
+
+          <rect x="418" y="222" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="237" font-weight="600">L6 · State &amp; Memory Modeler</text>
+          <text x="655" y="237" text-anchor="end" font-size="10" fill="#6b5d4d">Schema + eviction</text>
+
+          <rect x="418" y="248" width="244" height="22" fill="#ede6d4"/>
+          <text x="425" y="263" font-weight="600">L7 · Risk Auditor</text>
+          <text x="655" y="263" text-anchor="end" font-size="10" fill="#6b5d4d">≥ 5 risks, mitigations</text>
+        </g>
+
+        <!-- Gates -->
+        <g>
+          <rect x="418" y="282" width="118" height="34" fill="#b8430f" fill-opacity="0.12" stroke="#b8430f" stroke-width="1"/>
+          <text x="477" y="302" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#8a2f08">Quality Gate 1</text>
+          <text x="477" y="313" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#8a2f08">Blueprint audit</text>
+
+          <rect x="544" y="282" width="118" height="34" fill="#b8430f" fill-opacity="0.12" stroke="#b8430f" stroke-width="1"/>
+          <text x="603" y="302" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#8a2f08">Quality Gate 2</text>
+          <text x="603" y="313" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#8a2f08">PRD audit</text>
+        </g>
+      </g>
+
+      <line x1="680" y1="190" x2="720" y2="190" stroke="#1a1612" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Outputs -->
+      <g>
+        <rect x="720" y="120" width="160" height="50" fill="#fbf8f0" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="800" y="140" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="14" fill="#1a1612">Blueprint.md</text>
+        <text x="800" y="158" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#6b5d4d">structural analysis</text>
+
+        <rect x="720" y="210" width="160" height="50" fill="#fbf8f0" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="800" y="230" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="14" fill="#1a1612">PRD.md</text>
+        <text x="800" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#6b5d4d">developer-ready spec</text>
+      </g>
+
+      <!-- FIX loopback -->
+      <path d="M 477 316 Q 360 360 270 260" fill="none" stroke="#b8430f" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrowAccent)"/>
+      <text x="380" y="358" font-family="Inter,sans-serif" font-size="10" fill="#8a2f08" font-style="italic">FIX → loop back ≤ 2×</text>
+    </svg>
+  </div>
+
+  <h3>What lands on disk</h3>
+  <p>The two artifacts arrive as plain markdown in <code style="font-family:'JetBrains Mono',monospace; font-size:14px; background:var(--accent-faint); color:var(--accent-text); padding:1px 6px; border-radius:2px;">outputs/YYYY-MM-DD_&lt;slug&gt;_blueprint.md</code> and <code style="font-family:'JetBrains Mono',monospace; font-size:14px; background:var(--accent-faint); color:var(--accent-text); padding:1px 6px; border-radius:2px;">outputs/YYYY-MM-DD_&lt;slug&gt;_PRD.md</code>. The PRD has exactly ten sections (executive summary, reframed problem, persona specs, runtime loop, intervention registry, FRs by persona, NFRs, risks, success metrics, open questions). Each PRD also carries the Runtime Contract Schema as a top-level table.</p>
+
+  <p>The tool deliberately does not write code, recommend a framework, pick a vendor, or include implementation snippets. <b>The PRD is the terminal artifact.</b> What a build team does with it is a separate project.</p>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 4 — What you do with the output                     -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 04 — What the PRD enables</div>
+  <h2>The handoff is the point.</h2>
+  <p class="lede">A PRD that survives a cold handoff is the success criterion. The discipline is built so a developer reading the artifact can begin building without a clarification round-trip.</p>
+
+  <div class="uses">
+    <div class="use">
+      <h4>Direct build</h4>
+      <p>An engineering team takes the PRD into a separate build project. Persona specs become agent definitions. The runtime loop becomes the orchestration. Stored fields become the state schema.</p>
+    </div>
+    <div class="use">
+      <h4>Stack-agnostic</h4>
+      <p>The PRD prescribes <em>what</em> must be true, never <em>how</em>. No framework, no vendor, no language. Builders pick the stack that fits their constraints.</p>
+    </div>
+    <div class="use">
+      <h4>Audit trail</h4>
+      <p>Every requirement traces back to a Runtime Contract row. Every <code>must-be-human</code> intervention names its justification class (irreversible / ethical / contextual). Reviewers can verify, not just trust.</p>
+    </div>
+    <div class="use">
+      <h4>Reframing existing PRDs</h4>
+      <p>Bring an existing v1 PRD as the input. The discipline routinely surfaces buried assumptions — patterns where a "shipped" spec quietly defaulted humans into the loop.</p>
+    </div>
+  </div>
+
+  <h3>The success metrics are deliberately concrete</h3>
+  <p>The spec defines its own evaluation: <span class="lbl known">leading</span> 100% of Blueprints name a runtime loop, 100% of <code>must-be-human</code> interventions carry a justification class. <span class="lbl known">lagging</span> ≥ 70% of generated PRDs handed off without a clarification round-trip; "hand it cold to an engineer" confidence ≥ 4/5. <span class="lbl uncertain">anti-metric</span> if <code>must-be-human</code> rate exceeds 30% of named loop steps, the artifact is flagged for "humans defaulted into routines."</p>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 5 — How we built this                               -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 05 — The path</div>
+  <h2>How a discipline got codified.</h2>
+  <p class="lede">Not a single insight, not a clean week. Four PRD versions, three theoretical reviews, and four real intakes — each one teaching the spec something it didn't know.</p>
+
+  <div class="timeline">
+    <div class="step">
+      <div class="when">2026-05-13 · v1</div>
+      <h4>Initial scaffold</h4>
+      <p>Two-stage workflow with a six-lens engine. Mandatory interrogation gate. Markdown-only outputs. PRD is the terminal artifact — application development happens in a separate project.</p>
+    </div>
+    <div class="step">
+      <div class="when">2026-05-13 · v2 → v3</div>
+      <h4>Three theoretical reviews</h4>
+      <p>External adversarial passes from Codex and Gemini, then a self-review. v3 swelled to ~6,500 words and added 11 quality gates — too much. The Schema's scope was wrong (applied to the tool's own personas, not the target product's runtime).</p>
+    </div>
+    <div class="step">
+      <div class="when">2026-05-13 · v4</div>
+      <h4>Self-review correction</h4>
+      <p>Triaged dosage to 6 quality gates. Corrected the Schema scope category error. Replaced the global "workflow" ban with discipline-by-labeling. Tightened the Interrogator quality bar to four sub-items. v4 is the v1 build spec.</p>
+    </div>
+    <div class="step">
+      <div class="when">2026-05-14 → 2026-05-15</div>
+      <h4>Four real intakes, manually applied</h4>
+      <p>Brain Boost → Portfolio Evaluation → Signal Brief → Topic Briefer. Each one ran through Stage 1 + all 7 lenses + Schema + 6 gates + 10-section PRD by hand. ~90 min per intake. All four reached FIT verdict (6/6 signals); all 6 gates passed.</p>
+    </div>
+    <div class="step">
+      <div class="when">2026-05-15 onward</div>
+      <h4>Tool implementation underway</h4>
+      <p>A sibling project is automating the discipline. Slice 1 (Interrogator) and Slice 2 (Lenses 1–4) shipped at v0.2. Slices 3 (Lenses 5–7 + Schema renderer + parallel dispatch), 4 (Quality Gate Auditor + PRD Composer), and 5 (fixture suite) remain.</p>
+    </div>
+  </div>
+
+  <blockquote class="pull">
+    "The tool isn't live yet. The discipline is. Until the automation catches up, every intake runs by hand against PRD v4 — and that constraint is what proved the spec was executable in the first place."
+    <cite>— Field note, after intake #4</cite>
+  </blockquote>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 6 — Reference runs                                  -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 06 — The evidence</div>
+  <h2>Four intakes. Four passes.</h2>
+  <p class="lede">Each run is documented end-to-end — Stage 1 intake, Blueprint, PRD, and a session log. Different domains, different scales, different difficulty profiles. Each surfaced a learning the spec absorbed.</p>
+
+  <div class="runs">
+    <div class="run">
+      <div class="domain">Education / single user</div>
+      <h4>Brain Boost</h4>
+      <dl>
+        <dt>Intake</dt><dd>Pre-existing 2,215-line PRD for an AI tutor</dd>
+        <dt>Reframe</dt><dd>5-agent society; β tutor stance (soft in-moment adaptation)</dd>
+        <dt>Learning surfaced</dt><dd>The forced-choice synthesis caught a PRD-vs-actual-brief drift</dd>
+      </dl>
+      <span class="verdict">FIT · 6/6 · 6 gates pass</span>
+    </div>
+
+    <div class="run">
+      <div class="domain">Financial advisory</div>
+      <h4>Portfolio Evaluation</h4>
+      <dl>
+        <dt>Intake</dt><dd>Scripted-pipeline build proposal</dd>
+        <dt>Reframe</dt><dd>Flipped to β agent society with sell-gate tiering</dd>
+        <dt>Learning surfaced</dt><dd>"Targeted β" — sometimes only one seat in the workflow upgrades</dd>
+      </dl>
+      <span class="verdict">FIT · 6/6 · 6 gates pass</span>
+    </div>
+
+    <div class="run">
+      <div class="domain">Research synthesis</div>
+      <h4>Signal Brief</h4>
+      <dl>
+        <dt>Intake</dt><dd>Pre-existing 5-stage β-shaped pipeline</dd>
+        <dt>Reframe</dt><dd>Targeted β-push at the editorial-judgment seam (new Curator persona)</dd>
+        <dt>Learning surfaced</dt><dd>β can be inserted at a single seam without re-architecting</dd>
+      </dl>
+      <span class="verdict">FIT · 6/6 · 6 gates pass</span>
+    </div>
+
+    <div class="run">
+      <div class="domain">Learning / on-demand</div>
+      <h4>Topic Briefer</h4>
+      <dl>
+        <dt>Intake</dt><dd>Code only — no project docs</dd>
+        <dt>Reframe</dt><dd>β-research dual insertion (Researcher + Verifier)</dd>
+        <dt>Learning surfaced</dt><dd>When intake is code-only, Stage 1 has to construct intent, not confirm it</dd>
+      </dl>
+      <span class="verdict">FIT · 6/6 · 6 gates pass</span>
+    </div>
+  </div>
+
+  <p style="margin-top: 28px; font-size: 14px; color: var(--muted); font-family: 'Inter', sans-serif;">All artifacts produced as markdown under <code style="font-family:'JetBrains Mono',monospace; font-size:12px;">CLAUDE OUTPUTS/&lt;Project&gt;/</code>. Each set: a Stage 1 intake, a Blueprint, a PRD, and a session log capturing the interrogation transcript and the gate audit.</p>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 7 — Honest status                                   -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 07 — Where this stands</div>
+  <h2>What's real, and what isn't.</h2>
+  <p class="lede">The discipline is mature. The tool that automates the discipline is not. Both facts matter; conflating them is the failure mode this project exists to prevent.</p>
+
+  <div class="status">
+    <div class="done">
+      <h4>Shipped</h4>
+      <ul>
+        <li>PRD v4 — the canonical discipline spec (~3,900 words, down from v3's 6,500)</li>
+        <li>Three external/internal theoretical reviews complete</li>
+        <li>Four end-to-end manual reference runs across four domains</li>
+        <li>All four reached FIT verdict; all six quality gates passed on each</li>
+        <li>Tool build at v0.2 — Stage 1 Interrogator + Lenses 1–4 implemented</li>
+        <li>Six durable learnings captured and replicated to memory</li>
+      </ul>
+    </div>
+    <div class="next">
+      <h4>Not yet built</h4>
+      <ul>
+        <li>Tool slices 3, 4, 5 — Lenses 5–7, Schema renderer, parallel dispatch, Auditor, PRD Composer, fixture suite</li>
+        <li>Tool is not yet live-invocable end-to-end</li>
+        <li>Fixture suite blocking activation requires ≥ 20 fixtures (currently below)</li>
+        <li>Calibration anchor authorship and review path — deferred to v2 of the discipline</li>
+        <li>Independent Evaluator Persona pattern — deferred to v2</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>If a future intake requires a regulated domain (healthcare, legal, financial advisory beyond what's already been tested), the discipline allows for a forked tool with domain exemplars — but the threshold for forking versus generic application hasn't been resolved yet. <span class="lbl uncertain">uncertain</span></p>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Section 8 — The codification claim                          -->
+<!-- =========================================================== -->
+<section>
+  <div class="section-num">§ 08 — The wager</div>
+  <h2>If a discipline can be written down, it can be taught.</h2>
+  <p class="lede">The wager behind this project is simple: AI-first design isn't a craft mystery. It's a set of structural commitments that can be specified, gated, audited, and handed to a developer who has never met the originator.</p>
+
+  <p>The four reference runs are the early evidence that the wager holds. Each was a different domain, a different intake shape, a different difficulty. The discipline produced a Blueprint and a PRD that survived its own audit on every pass — not because the auditor was lenient, but because the artifacts had to <i>structurally</i> satisfy the gates. Decoration showed up as missing rows in the Runtime Contract Schema, every time.</p>
+
+  <p>What's missing — the live tool, the fixture suite, the codified anchor authorship — is bookkeeping. The thinking is done. The next phase is automation, then publication of the discipline itself as a playbook other teams can apply without first having to rediscover the failure modes.</p>
+
+  <div class="closer">
+    <h2>Read the spec. Bring an intake.</h2>
+    <p>The full discipline lives in PRD v4 (~3,900 words). The four reference runs are linked from the project's HANDOFF. The honest status is documented above and updated each session. If you have a problem statement that you suspect needs an AI-first reframe — including an existing PRD that you want pressure-tested — that's the next intake.</p>
+    <div class="meta">
+      Project · AI-First Application Development Blueprint &nbsp;·&nbsp; Owner · Ram &nbsp;·&nbsp; Discipline anchor · <code>docs/PRD_v4.md</code> &nbsp;·&nbsp; Issue 01 · 2026-05-16
+    </div>
+  </div>
+</section>
+
+
+<!-- =========================================================== -->
+<!-- Footnotes                                                   -->
+<!-- =========================================================== -->
+<footer class="notes">
+  <h4>Sources, traceable</h4>
+  <ol>
+    <li>The two-stage architecture, the seven lenses + two orchestrators, the six quality gates, the Runtime Contract Schema, and the calibration anchor classes are specified in <code>docs/PRD_v4.md</code> dated 2026-05-13.</li>
+    <li>The three-pattern table (AI-assisted / AI-augmented / AI-First) is taken verbatim from PRD v4 §2.2 — the Design Doctrine.</li>
+    <li>The fit-verdict signal counting (≥ 2 FIT signals; ≥ 2 WRONG-STANCE signals → WRONG-STANCE; otherwise EDGE) is FR-2.2 of PRD v4.</li>
+    <li>The four reference runs are documented under <code>CLAUDE OUTPUTS/&lt;Project&gt;/</code> with naming convention <code>YYYY-MM-DD_&lt;slug&gt;_{stage1_intake,blueprint,PRD,session}.md</code>. Each run produced four files.</li>
+    <li>Tool implementation status (Slice 2 / v0.2; Slices 3–5 pending) is recorded in this project's <code>HANDOFF.md</code> and in the sibling build project's commit log.</li>
+    <li>Quality gate count was reduced from v3's 11 gates to v4's 6 gates as a deliberate dosage correction (v4 self-review). The deferred 5 gates are documented in v3 PRD as v2 candidates.</li>
+    <li>"~90 minutes per intake" is the observed median across the four reference runs as of 2026-05-15.</li>
+  </ol>
+</footer>
+
+</div>
+
+<script>
+  // Scroll progress bar
+  const bar = document.getElementById('progress');
+  function tick() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    bar.style.transform = `scaleX(${pct})`;
+  }
+  document.addEventListener('scroll', tick, { passive: true });
+  tick();
+</script>
+
+</body>
+</html>

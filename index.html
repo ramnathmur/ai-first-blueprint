@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AI-First Application Development Blueprint — The Playbook</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #1a1612;
+    --ink-soft: #3d342a;
+    --paper: #f5f1e8;
+    --paper-deep: #ede6d4;
+    --rule: #1a1612;
+    --muted: #6b5d4d;
+    --accent: #b8430f;
+    --accent-text: #8a2f08;
+    --accent-soft: rgba(184, 67, 15, 0.10);
+    --accent-faint: rgba(184, 67, 15, 0.04);
+    --max: 760px;
+    --sidebar-w: 240px;
+    --sidebar-gap: 56px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-variation-settings: "opsz" 14, "SOFT" 50;
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      radial-gradient(at 20% 0%, var(--paper-deep), transparent 50%),
+      radial-gradient(at 90% 100%, rgba(184, 67, 15, 0.06), transparent 55%);
+    background-size: 220px 220px, auto, auto;
+    background-attachment: fixed, fixed, fixed;
+  }
+
+  /* === Progress bar === */
+  .progress {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    z-index: 50;
+    transition: transform 80ms linear;
+  }
+
+  /* === Layout: sidebar + content === */
+  .layout {
+    max-width: calc(var(--max) + var(--sidebar-w) + var(--sidebar-gap) + 64px);
+    margin: 0 auto;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    gap: var(--sidebar-gap);
+  }
+
+  .wrap {
+    max-width: var(--max);
+    padding: 56px 0 96px;
+    position: relative;
+    min-width: 0;
+  }
+
+  /* === Sidebar TOC === */
+  aside.sidebar {
+    padding-top: 56px;
+    display: none; /* hidden by default; shown ≥1024px */
+  }
+  aside.sidebar .sidebar-inner {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+  aside.sidebar h5 {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 12px;
+    font-weight: 500;
+  }
+  aside.sidebar ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  aside.sidebar li {
+    padding: 5px 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  aside.sidebar li.part-head {
+    padding-top: 14px;
+    padding-bottom: 4px;
+    border-top: 1px solid rgba(26, 22, 18, 0.18);
+    margin-top: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  aside.sidebar li.part-head:first-of-type { border-top: none; margin-top: 0; padding-top: 4px; }
+  aside.sidebar li a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    display: block;
+    padding-left: 6px;
+    border-left: 2px solid transparent;
+    transition: color 140ms, border-color 140ms;
+  }
+  aside.sidebar li a:hover {
+    color: var(--accent-text);
+    border-left-color: var(--accent-soft);
+  }
+  aside.sidebar li a.active {
+    color: var(--accent-text);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  aside.sidebar li .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    color: var(--accent);
+    margin-right: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  /* === Back-to-top floating button === */
+  .back-top {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 44px;
+    height: 44px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 50%;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 220ms, transform 220ms, background 160ms;
+    box-shadow: 0 4px 14px rgba(26, 22, 18, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .back-top.show { opacity: 0.92; pointer-events: auto; transform: translateY(0); }
+  .back-top:hover { background: var(--accent); opacity: 1; }
+
+  header.masthead {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 14px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  header.masthead .v { color: var(--accent); }
+
+  /* === Executive summary block (NEW v2) === */
+  .exec-summary {
+    margin: 28px 0 36px;
+    padding: 20px 24px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-faint);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .exec-summary .es-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  .exec-summary p {
+    margin: 0 0 8px;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .exec-summary p:last-child { margin-bottom: 0; }
+  .exec-summary strong { font-weight: 600; }
+
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 144, "SOFT" 50, "wght" 500;
+    font-size: clamp(34px, 5.5vw, 52px);
+    line-height: 1.06;
+    margin: 0 0 22px;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+  }
+  h1 .small {
+    display: block;
+    font-size: 0.42em;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 14px;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .lede {
+    font-size: clamp(19px, 2.2vw, 22px);
+    line-height: 1.45;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+    font-style: italic;
+    font-variation-settings: "opsz" 36;
+    max-width: 60ch;
+  }
+  .ledeline {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0 0 8px;
+    max-width: 60ch;
+  }
+  .byline {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 24px;
+  }
+
+  /* === Reading-path block (NEW v2) === */
+  .reading-path {
+    margin: 36px 0;
+    padding: 16px 22px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    background: rgba(255,255,255,0.3);
+  }
+  .reading-path strong {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  nav.toc-top {
+    margin: 32px 0 56px;
+    padding: 22px 24px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: rgba(255,255,255,0.35);
+  }
+  nav.toc-top h4 {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 14px;
+  }
+  nav.toc-top ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc-top li {
+    font-size: 15px;
+    padding: 4px 0;
+    break-inside: avoid;
+  }
+  nav.toc-top li a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 160ms;
+  }
+  nav.toc-top li a:hover { border-bottom-color: var(--accent); color: var(--accent-text); }
+  nav.toc-top li .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--accent);
+    margin-right: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  section {
+    margin-top: 80px;
+    position: relative;
+    scroll-margin-top: 28px;
+  }
+  .part-divider {
+    margin-top: 96px;
+    padding-top: 48px;
+    border-top: 2px solid var(--rule);
+  }
+  .part-divider .part-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .part-divider .part-title {
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 144, "wght" 500;
+    font-size: clamp(28px, 4vw, 38px);
+    margin: 0 0 12px;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+  .part-divider .part-blurb {
+    font-style: italic;
+    font-variation-settings: "opsz" 36;
+    color: var(--ink-soft);
+    max-width: 56ch;
+    margin: 0;
+  }
+
+  .roman {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 144, "SOFT" 30, "wght" 500;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 500;
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    letter-spacing: -0.012em;
+  }
+  h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 72, "wght" 600;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 28px 0 8px;
+    letter-spacing: -0.005em;
+  }
+  h4 {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    margin: 24px 0 8px;
+    font-weight: 500;
+  }
+  p { margin: 0 0 14px; max-width: 64ch; }
+  p.wide { max-width: 72ch; }
+
+  code, .mono {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.86em;
+    background: var(--accent-soft);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 4px 0 4px 20px;
+    margin: 18px 0;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-variation-settings: "opsz" 36;
+    max-width: 62ch;
+  }
+  blockquote cite {
+    display: block;
+    margin-top: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-style: normal;
+    text-transform: uppercase;
+  }
+
+  /* === Doctrine 3-col grid === */
+  .doctrine-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    margin: 24px 0;
+    background: rgba(255,255,255,0.4);
+  }
+  .doctrine-grid > div {
+    padding: 20px 22px 24px;
+    border-right: 1px solid var(--rule);
+  }
+  .doctrine-grid > div:last-child { border-right: none; }
+  .doctrine-grid h4 {
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+  .doctrine-grid p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  ol.steps {
+    list-style: none;
+    counter-reset: stp;
+    padding: 0;
+    margin: 16px 0;
+  }
+  ol.steps li {
+    counter-increment: stp;
+    position: relative;
+    padding: 14px 0 14px 56px;
+    border-top: 1px solid rgba(26, 22, 18, 0.14);
+  }
+  ol.steps li:first-child { border-top: 1px solid var(--rule); }
+  ol.steps li:last-child { border-bottom: 1px solid var(--rule); }
+  ol.steps li::before {
+    content: counter(stp, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 16px;
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 36, "wght" 400;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--accent);
+  }
+  ol.steps li strong {
+    font-variation-settings: "opsz" 36, "wght" 600;
+    font-weight: 600;
+  }
+  ol.steps li p { margin: 4px 0 0; font-size: 16px; }
+
+  ul.lens-list, ul.gate-list {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 24px;
+  }
+  ul.lens-list li, ul.gate-list li {
+    padding: 14px 0;
+    border-top: 1px solid rgba(26, 22, 18, 0.14);
+  }
+  ul.lens-list li:first-child, ul.gate-list li:first-child { border-top: 1px solid var(--rule); }
+  ul.lens-list li:last-child, ul.gate-list li:last-child { border-bottom: 1px solid var(--rule); }
+  ul.lens-list .num, ul.gate-list .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-right: 10px;
+  }
+  ul.lens-list strong, ul.gate-list strong {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  ul.lens-list p, ul.gate-list p {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+  }
+
+  /* === Case studies === */
+  .case {
+    margin: 28px 0 36px;
+    padding: 22px 24px;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .case .case-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 6px;
+  }
+  .case h3 {
+    margin-top: 0;
+  }
+  .case .case-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 14px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(26, 22, 18, 0.10);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .case .case-row:first-of-type { border-top: 1px solid rgba(26, 22, 18, 0.20); margin-top: 10px; }
+  .case .case-row .k {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding-top: 2px;
+  }
+  .case .case-row .v { color: var(--ink); }
+  .case .case-row .v strong { color: var(--accent-text); }
+
+  .learning {
+    margin: 18px 0;
+    padding: 14px 18px 14px 22px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-faint);
+  }
+  .learning .learning-id {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 0 0 4px;
+  }
+  .learning h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+  }
+  .learning p {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  pre.code-block {
+    background: var(--ink);
+    color: #e8d9c0;
+    padding: 20px 22px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 16px 0;
+  }
+  pre.code-block .c { color: #a89579; font-style: italic; }
+  pre.code-block .k { color: #e07a3e; }
+
+  /* === Snippet blocks (NEW v2) === */
+  .snippet {
+    margin: 22px 0;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .snippet .snippet-head {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .snippet .snippet-head .tag {
+    color: var(--accent);
+  }
+  .snippet .snippet-body {
+    padding: 18px 22px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .snippet .snippet-body p { margin: 0 0 8px; font-size: 14px; }
+  .snippet .snippet-body p:last-child { margin-bottom: 0; }
+  .snippet .snippet-body .meta {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .snippet .snippet-body h5 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 6px;
+  }
+  .snippet .snippet-body h5:first-child { margin-top: 0; }
+  .snippet .snippet-body .q-options {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 12px;
+  }
+  .snippet .snippet-body .q-options li {
+    padding: 8px 10px;
+    border: 1px solid rgba(26,22,18,0.18);
+    margin-bottom: 6px;
+    background: var(--paper);
+    font-size: 13px;
+  }
+  .snippet .snippet-body .q-options li .opt-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .snippet .snippet-body .q-options li.recommended {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-faint);
+  }
+  .snippet .snippet-body .q-options li.recommended .opt-label::after {
+    content: " (recommended)";
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .snippet .snippet-body .label-pill {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    padding: 1px 6px;
+    margin-right: 4px;
+    border-radius: 2px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .twocol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin: 18px 0;
+  }
+  .twocol .col h4 {
+    color: var(--accent);
+    margin-top: 0;
+  }
+  .twocol .col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .twocol .col ul li {
+    padding: 6px 0 6px 18px;
+    position: relative;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .twocol .col ul li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  footer.colophon {
+    margin-top: 120px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer.colophon .ver { color: var(--accent); }
+
+  /* === Responsive: sidebar appears ≥1024px === */
+  @media (min-width: 1024px) {
+    aside.sidebar { display: block; }
+  }
+
+  @media (max-width: 1023px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .doctrine-grid { grid-template-columns: 1fr; }
+    .doctrine-grid > div { border-right: none; border-bottom: 1px solid var(--rule); }
+    .doctrine-grid > div:last-child { border-bottom: none; }
+    nav.toc-top ol { columns: 1; }
+    .twocol { grid-template-columns: 1fr; }
+    .case .case-row { grid-template-columns: 1fr; gap: 4px; }
+    .layout { padding: 0 20px; }
+  }
+</style>
+</head>
+
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="layout">
+
+<!-- ============ SIDEBAR (sticky on desktop ≥1024px) ============ -->
+<aside class="sidebar" aria-label="Table of contents">
+  <div class="sidebar-inner">
+    <h5>Contents</h5>
+    <ol>
+      <li class="part-head">Part 1 · Narrative</li>
+      <li><a href="#sidekick" data-anchor="sidekick"><span class="num">I</span>The Sidekick Problem</a></li>
+      <li><a href="#naming" data-anchor="naming"><span class="num">II</span>Naming the Doctrine</a></li>
+
+      <li class="part-head">Part 2 · Doctrine</li>
+      <li><a href="#three-stances" data-anchor="three-stances"><span class="num">III</span>Three Stances</a></li>
+      <li><a href="#five-tests" data-anchor="five-tests"><span class="num">IV</span>Five Tests</a></li>
+
+      <li class="part-head">Part 3 · Discipline</li>
+      <li><a href="#pipeline" data-anchor="pipeline"><span class="num">V</span>Two-Stage Pipeline</a></li>
+      <li><a href="#interrogation" data-anchor="interrogation"><span class="num">VI</span>Stage 1 Interrogation</a></li>
+      <li><a href="#lenses" data-anchor="lenses"><span class="num">VII</span>Seven Lenses</a></li>
+      <li><a href="#gates" data-anchor="gates"><span class="num">VIII</span>Six Quality Gates</a></li>
+      <li><a href="#composer" data-anchor="composer"><span class="num">IX</span>PRD Composer &amp; Emit</a></li>
+
+      <li class="part-head">Part 4 · Patterns</li>
+      <li><a href="#case-tutor" data-anchor="case-tutor"><span class="num">X</span>Tutor</a></li>
+      <li><a href="#case-portfolio" data-anchor="case-portfolio"><span class="num">XI</span>Portfolio</a></li>
+      <li><a href="#case-regulated" data-anchor="case-regulated"><span class="num">XII</span>Regulated Workflow</a></li>
+      <li><a href="#case-research" data-anchor="case-research"><span class="num">XIII</span>Research Tool</a></li>
+
+      <li class="part-head">Part 5 · Learnings</li>
+      <li><a href="#learnings" data-anchor="learnings"><span class="num">XIV</span>Seven Learnings</a></li>
+
+      <li class="part-head">Part 6 · Setup</li>
+      <li><a href="#install" data-anchor="install"><span class="num">XV</span>Install</a></li>
+      <li><a href="#usage" data-anchor="usage"><span class="num">XVI</span>First Run</a></li>
+      <li><a href="#when" data-anchor="when"><span class="num">XVII</span>When to Use</a></li>
+
+      <li class="part-head">Part 7 · Close</li>
+      <li><a href="#close" data-anchor="close"><span class="num">XVIII</span>Exit Criterion</a></li>
+    </ol>
+  </div>
+</aside>
+
+<!-- ============ MAIN CONTENT ============ -->
+<main class="wrap">
+
+<header class="masthead">
+  <span>The Playbook</span>
+  <span class="v">v2.0 · 2026-05-17</span>
+</header>
+
+<!-- ============ HERO ============ -->
+<h1>The AI-First Application<br>Development Blueprint
+  <span class="small">A Discipline for Designing Apps Where AI Does the Work</span>
+</h1>
+
+<p class="lede">AI-augmented and AI-First are easy to conflate. This discipline exists to tell them apart at design time, before code, so a system labeled AI-First actually behaves like one.</p>
+
+<p class="ledeline">A two-stage thinking pipeline that turns a raw problem statement into two artifacts: a Design Blueprint and a developer-ready PRD. It produces no code. It refuses to skip interrogation. It surfaces the seat where rules approximate judgment and asks whether that seat should upgrade.</p>
+
+<p class="byline">By Ram · Tested on four real intakes · Open for use</p>
+
+<!-- ============ EXECUTIVE SUMMARY (NEW v2) ============ -->
+<div class="exec-summary">
+  <p class="es-label">Executive summary · 30-second read</p>
+  <p><strong>What it is.</strong> A Claude Code skill that runs a structured 2-stage interrogation + reframe pipeline (Stage 1 questions + 7 lenses + 6 quality gates + PRD composer) and emits two markdown artifacts.</p>
+  <p><strong>Who it's for.</strong> Product owners, eng leads, and architects designing AI-First systems who want a defensible artifact before code ships.</p>
+  <p><strong>What you get.</strong> A Design Blueprint (reframe + persona map + loop architecture + risks) and a developer-ready PRD (10 sections, persona-specs, FRs, NFRs, success metrics). ~25 minutes per intake, ~$5-15 in API cost.</p>
+  <p><strong>What it won't do.</strong> Write code, pick your stack, validate your design's quality, or skip the Stage 1 gate.</p>
+</div>
+
+<!-- ============ READING PATH (NEW v2) ============ -->
+<div class="reading-path">
+  <strong>How to read this</strong>
+  Practitioners evaluating the tool: skip to Part 3 (Chapter V). Technical buyers wanting the design rationale: start at Part 2 (Chapter III). Readers who want the backstory first: continue here.
+</div>
+
+<!-- ============ TOP TOC (for mobile + redundancy) ============ -->
+<nav class="toc-top">
+  <h4>Contents</h4>
+  <ol>
+    <li><span class="num">I</span><a href="#sidekick">The Sidekick Problem</a></li>
+    <li><span class="num">II</span><a href="#naming">Naming the Doctrine</a></li>
+    <li><span class="num">III</span><a href="#three-stances">Three Stances</a></li>
+    <li><span class="num">IV</span><a href="#five-tests">Five Tests of Doctrine Compliance</a></li>
+    <li><span class="num">V</span><a href="#pipeline">The Two-Stage Pipeline</a></li>
+    <li><span class="num">VI</span><a href="#interrogation">Stage 1 — Interrogation as Quality Gate</a></li>
+    <li><span class="num">VII</span><a href="#lenses">The Seven Lenses</a></li>
+    <li><span class="num">VIII</span><a href="#gates">The Six Quality Gates</a></li>
+    <li><span class="num">IX</span><a href="#composer">PRD Composer &amp; Emit</a></li>
+    <li><span class="num">X</span><a href="#case-tutor">Pattern One — The Tutor</a></li>
+    <li><span class="num">XI</span><a href="#case-portfolio">Pattern Two — The Portfolio</a></li>
+    <li><span class="num">XII</span><a href="#case-regulated">Pattern Three — The Regulated Workflow</a></li>
+    <li><span class="num">XIII</span><a href="#case-research">Pattern Four — The Research Tool</a></li>
+    <li><span class="num">XIV</span><a href="#learnings">Seven Learnings</a></li>
+    <li><span class="num">XV</span><a href="#install">Install</a></li>
+    <li><span class="num">XVI</span><a href="#usage">First Run</a></li>
+    <li><span class="num">XVII</span><a href="#when">When to Use, When Not To</a></li>
+    <li><span class="num">XVIII</span><a href="#close">The Exit Criterion</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<!-- PART ONE — NARRATIVE (compressed to 2 chapters in v2)         -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part One</p>
+  <h2 class="part-title">The Narrative</h2>
+  <p class="part-blurb">Why a working consultant building AI side projects ended up writing a thinking tool.</p>
+</div>
+
+<section id="sidekick">
+  <span class="roman">Chapter I</span>
+  <h2>The Sidekick Problem</h2>
+
+  <p>I kept building apps where the AI was a sidekick, not the worker.</p>
+
+  <p>Every time I started a new project — a tutor for my son, a portfolio review tool for my own holdings, a research assistant for my own curiosity — I'd intend it to be "AI-First." And every time, by the third commit, I'd realize the architecture had quietly degraded. The AI was drafting; I was reviewing every draft; I was the bottleneck; the project was AI-augmented at best.</p>
+
+  <p>This wasn't a tooling failure. The models were strong enough. The SDKs were fine. The problem was that I'd never written down what "AI-First" actually <em>meant</em> — what it ruled in, what it ruled out, how to tell at design time whether a system met the bar or quietly missed it.</p>
+
+  <p>So I stopped building apps for a few weeks and built the thinking tool I kept skipping. This playbook documents what it is, the doctrine it enforces, and four patterns that emerged when I ran it against real problems.</p>
+</section>
+
+<section id="naming">
+  <span class="roman">Chapter II</span>
+  <h2>Naming the Doctrine</h2>
+
+  <p>The first useful move was naming the three stances cleanly, because they kept collapsing into each other in conversation.</p>
+
+  <div class="doctrine-grid">
+    <div>
+      <h4>AI-Assisted</h4>
+      <p>Human does the work. AI helps on demand. The human writes the email; AI cleans it up. Default actor: human. AI is invoked.</p>
+    </div>
+    <div>
+      <h4>AI-Augmented</h4>
+      <p>AI does the work. Human supervises every output before it goes anywhere. AI drafts the memo; analyst reviews every paragraph. Default actor: human reviewer. AI is on a leash.</p>
+    </div>
+    <div>
+      <h4>AI-First</h4>
+      <p>AI is the default actor end-to-end. Humans appear only at irreversible actions, ethically loaded calls, contextual judgment AI cannot replicate. Default actor: AI. Human is rare.</p>
+    </div>
+  </div>
+
+  <p>Once written down, the problem was obvious. Many products labeled "AI-First" are honestly AI-augmented. The product owner says "the AI does the underwriting" and the workflow has a human review gate at every step. That's not AI-First.</p>
+
+  <p>The test for which one you're actually building isn't intent. It's the count of human touchpoints in the routine analytical loop. <strong>If a human is doing routine review on AI output as a precondition for the next step, the system is AI-augmented, regardless of the brochure.</strong></p>
+
+  <blockquote>
+    AI-First means: AI does it. Human enters only when the action is irreversible, ethically loaded, or requires contextual judgment AI can't replicate. Everything else, AI does. Without a reviewer in the loop.
+    <cite>The doctrine</cite>
+  </blockquote>
+
+  <h4>What four real intakes taught me</h4>
+
+  <p>Once the tool worked, I ran it against four of my own projects. The point wasn't to validate the tool — it was to find out what the discipline produced when applied to real problems with real friction.</p>
+
+  <p>Four intakes, four FIT verdicts, four <em>different</em> β-patterns — and in every case the live tool surfaced a new persona or new design seat that the project's existing documentation hadn't named. Not because the tool was inventing things. Because the Stage 1 forced-choice synthesis sharpened the framing past where the original design had stopped.</p>
+
+  <p>The four patterns — Tutor, Portfolio, Regulated Workflow, Research Tool — are documented as case studies in Part Four. The takeaway worth stating upfront: the discipline is most useful on problems where the team thinks they already have an AI-First design and the tool reveals which seats still aren't honest.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- PART TWO — THE DOCTRINE                                       -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part Two</p>
+  <h2 class="part-title">The Doctrine</h2>
+  <p class="part-blurb">Three stances and five tests. If you can't pass the five tests, you're not building AI-First — and that's fine; you just can't call it that.</p>
+</div>
+
+<section id="three-stances">
+  <span class="roman">Chapter III</span>
+  <h2>Three Stances</h2>
+
+  <p>Restated for practitioners:</p>
+
+  <ul class="lens-list">
+    <li><span class="num">01</span><strong>AI-Assisted.</strong>
+      <p>Human is the default actor. AI is invoked on demand. Useful framing for IDE copilots, writing assistants, autocomplete. Not the subject of this discipline.</p></li>
+    <li><span class="num">02</span><strong>AI-Augmented.</strong>
+      <p>AI is the default proposer, human is the default reviewer. Common in regulated industries before they get serious about AI-First. The system gets faster but the human bottleneck stays. Many products labeled AI-First are honestly AI-augmented.</p></li>
+    <li><span class="num">03</span><strong>AI-First.</strong>
+      <p>AI is the default actor end-to-end. Human is the rare exception — only for actions that are irreversible (capital, contracts, money movement), ethically loaded (sanctions, fairness), or contextually judgment-bound (out-of-distribution cases). The presence of human touchpoints is fine. The presence of routine human review is disqualifying.</p></li>
+  </ul>
+</section>
+
+<section id="five-tests">
+  <span class="roman">Chapter IV</span>
+  <h2>Five Tests of Doctrine Compliance</h2>
+
+  <p>A system is AI-First if it passes all five. Failing any of them doesn't make the system bad — it just means it's a different stance and should be labeled accordingly.</p>
+
+  <ol class="steps">
+    <li><strong>Default-actor test.</strong><p>For every analytical step in the loop, does AI execute by default? Or does the step wait for human input that isn't strictly irreversible / ethical / out-of-distribution?</p></li>
+    <li><strong>Exception-class test.</strong><p>Every human touchpoint must be classifiable as <code>irreversible</code>, <code>ethically loaded</code>, or <code>contextual judgment AI cannot replicate</code>. If a touchpoint exists "because the human likes to check," it disqualifies.</p></li>
+    <li><strong>Routing-judgment test.</strong><p>When AI output is ambiguous, does the system route by codified policy, or escalate to a human review? Codified policy passes; routine escalation fails.</p></li>
+    <li><strong>Reversibility-firewall test.</strong><p>Irreversible actions (sanctions, disbursement, money movement, collateral release) must be hard-bound to a named human role with dual-control where required. Soft gates fail.</p></li>
+    <li><strong>Honesty-contract test.</strong><p>The system must surface its own uncertainty (uncited claims → flag; out-of-distribution → halt; failed enrichment → "data unavailable"). Silent confident output fails.</p></li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<!-- PART THREE — THE DISCIPLINE                                   -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part Three</p>
+  <h2 class="part-title">The Discipline</h2>
+  <p class="part-blurb">A two-stage thinking pipeline. Interrogation is a hard gate. Seven lenses, six quality gates, PRD composer. No code, no stack.</p>
+</div>
+
+<section id="pipeline">
+  <span class="roman">Chapter V</span>
+  <h2>The Two-Stage Pipeline</h2>
+
+  <p>The discipline runs in two stages with a hard gate between them.</p>
+
+  <ol class="steps">
+    <li><strong>Stage 1 — Interrogation.</strong><p>4-6 targeted questions covering domain, baseline, scale, harm surface, success signal, optional constraints. One disconfirming question. One success-surfacing question. At least three uncertain items mapped to escalation thresholds / routing criteria / evaluator anchors / repair triggers / reversibility classifications. Synthesis in language the user did not supply, followed by a forced-choice question. Blocks advance if any required dimension is unanswered.</p></li>
+    <li><strong>Stage 2 — Lens engine + gates + composer.</strong><p>Lens 1 (Reframer) verdicts FIT, WRONG-STANCE, or EDGE. Lenses 2-7 dispatch in three waves. Quality Gate 1 reviews the Blueprint. PRD Composer assembles the 10-section PRD. Quality Gate 2 reviews the PRD. Emit on approval.</p></li>
+  </ol>
+
+  <p>The Stage 1 / Stage 2 separation is structural. Stage 2 cannot start until Stage 1 passes. There is no skip-mode. The user can request "just go" and the tool will block.</p>
+</section>
+
+<section id="interrogation">
+  <span class="roman">Chapter VI</span>
+  <h2>Stage 1 — Interrogation as Quality Gate</h2>
+
+  <h4>The six dimensions</h4>
+  <p>Every Stage 1 covers, at minimum:</p>
+  <ul class="lens-list">
+    <li><span class="num">D1</span><strong>Domain.</strong><p>What industry, function, or context. Specific. Not "education" — "supplemental K-12 tutoring for a single 6th-grader."</p></li>
+    <li><span class="num">D2</span><strong>Current-state baseline.</strong><p>How is this done today, by whom, at what cost. Often the most revealing question — "don't really do it; the work gets skipped" is a legitimate baseline and changes the whole design.</p></li>
+    <li><span class="num">D3</span><strong>Scale.</strong><p>Volume, frequency, concurrency. Single user vs. multi-tenant; one run a month vs. continuous.</p></li>
+    <li><span class="num">D4</span><strong>Harm surface.</strong><p>What happens if AI gets it wrong. The recovery cost of a wrong output. The reversibility class of the action it informs.</p></li>
+    <li><span class="num">D5</span><strong>Success definition.</strong><p>An observable change in the world if the system worked. Not "users will love it" — a leading indicator someone could measure in week one.</p></li>
+    <li><span class="num">D6</span><strong>Constraints (optional).</strong><p>Regulatory, data, latency, budget, locked stack.</p></li>
+  </ul>
+
+  <h4>The three quality requirements</h4>
+  <p>The interrogation payload must satisfy:</p>
+  <ul class="lens-list">
+    <li><span class="num">Q1</span><strong>Disconfirming question.</strong><p>At least one question that asks "when would AI-First be the WRONG answer here?" The point isn't to find a reason to bail. The point is to surface the seat where AI-First might compromise the system.</p></li>
+    <li><span class="num">Q2</span><strong>Success-surfacing question.</strong><p>At least one question that elicits a measurable observable change in the world. Forces the user to commit to a falsifiable definition of "worked."</p></li>
+    <li><span class="num">Q3</span><strong>Three uncertain items, mapped.</strong><p>At least three items in the <code>uncertain</code> column, each mapped to one of: escalation thresholds, routing criteria, evaluator anchors, repair triggers, reversibility classifications. Cosmetic uncertainty (timezone, exact user count) does not count.</p></li>
+  </ul>
+
+  <!-- ============ SNIPPET 1: Interrogation Q example (NEW v2) ============ -->
+  <div class="snippet">
+    <div class="snippet-head">
+      <span>Snippet · Stage 1 interrogation question</span>
+      <span class="tag">live example</span>
+    </div>
+    <div class="snippet-body">
+      <p class="meta">From an intake on a portfolio-review tool. The user has already answered three prior questions. This is Q4 — the disconfirming question (Q1 quality requirement).</p>
+
+      <h5>Disconfirming check — under what condition would AI-First be the WRONG stance here, where YOU should drive the loop instead of letting the agents decide?</h5>
+
+      <ul class="q-options">
+        <li class="recommended">
+          <span class="opt-label">Option A</span>
+          Sell/Switch/Exit decisions — always human-gated. Irreversibility + tax/exit-load + re-entry timing means AI proposes, Ram disposes. Hold/Trim/Buy can be AI-default; Sell-class requires explicit human sign-off.
+        </li>
+        <li>
+          <span class="opt-label">Option B</span>
+          Conflicting catalysts — agents disagree. When Equity Analyst says Buy and Cross-Check Auditor flags a red flag, AI shouldn't auto-resolve. Surface the conflict; user picks.
+        </li>
+        <li>
+          <span class="opt-label">Option C</span>
+          Stock-specific concentration &gt; X%. When a single holding crosses a threshold, any signal on it triggers human review.
+        </li>
+      </ul>
+
+      <p class="meta">The user can also write a custom answer. The tool refuses to advance Stage 1 until Q1, Q2, and Q3 quality requirements are all met. The synthesis check then restates the user's answers in language the user did not supply, and asks "is that accurate?" — that's the forced-choice gate.</p>
+    </div>
+  </div>
+
+  <h4>The synthesis gate</h4>
+  <p>After interrogation, the tool emits a synthesis of the problem in language the user did not supply, followed by a forced-choice question: <em>"Based on your answers, the core constraint is X, not Y. Is that accurate?"</em> If the user corrects the synthesis, the payload updates and Stage 2 stays locked until the next synthesis check passes.</p>
+
+  <p>This is the step where new design seats tend to surface. Across the four intakes documented in Part Four, every one produced a new persona or design contribution at this checkpoint — not because the tool invented anything, but because the synthesis check sharpens the framing past where the user's existing documentation had stopped.</p>
+</section>
+
+<section id="lenses">
+  <span class="roman">Chapter VII</span>
+  <h2>The Seven Lenses</h2>
+
+  <p>Once Stage 1 passes, Lens 1 verdicts the problem and the remaining six lenses dispatch in three waves with explicit dependencies.</p>
+
+  <ul class="lens-list">
+    <li><span class="num">L1</span><strong>Reframer.</strong>
+      <p>Counts FIT signals vs. WRONG-STANCE signals. Emits one of three verdicts: FIT (proceed), WRONG-STANCE (proceed with inseparable advisory header — the system being designed is AI-augmented, not AI-First, and the artifact says so), or EDGE (pause, ask the user to break the tie). Produces a 200-600 word Problem Reframe with labels.</p></li>
+    <li><span class="num">L2</span><strong>Persona Mapper.</strong>
+      <p>Every AI persona in the system: role, stance (α scripted-worker vs. β judgment-agent), inputs consumed, outputs produced, human handoff triggers. Two β patterns count specially: <code>α-to-β-targeted-upgrade</code> and <code>new-β-seat-introduction</code>.</p></li>
+    <li><span class="num">L3</span><strong>Loop Architect.</strong>
+      <p>Sequential steps, parallel tracks, feedback loops, branch points, loop termination. Shows the AI-native workflow, not a digitized human process. Depends on L2.</p></li>
+    <li><span class="num">L4</span><strong>Role Definer.</strong>
+      <p>Every loop step classified as <code>must-be-human</code>, <code>human-optional</code>, or <code>fully-AI-delegated</code>. Justifies every must-be-human. Runs the anti-pattern check: zero must-be-human on routine execution steps. Depends on L3.</p></li>
+    <li><span class="num">L5</span><strong>Capability Inventory.</strong>
+      <p>Per persona: reasoning depth, model tier, tool access, memory scope, retrieval needs, evaluation anchor, stored-field outputs. Independent of L2.</p></li>
+    <li><span class="num">L6</span><strong>State Modeler.</strong>
+      <p>Durable state model. For each top-level state object: schema, owner persona, lifecycle, mutation rules, reconciliation, eviction, recovery contract. Depends on L5.</p></li>
+    <li><span class="num">L7</span><strong>Risk Auditor.</strong>
+      <p>Failure modes plus guardrails. Categories include hallucination, fidelity gap, evaluation error, reversibility, observability, escalation, safety, cost, latency. Per risk: detection signal, reversibility class, existing or recommended guardrail, escalation path. Independent of L2.</p></li>
+  </ul>
+
+  <h4>Wave dispatch</h4>
+  <p>L2 + L5 + L7 dispatch in parallel as Wave A. L3 dispatches after L2 returns (Wave B). L4 + L6 dispatch in parallel as Wave C, after their predecessors return. The composer assembles the Blueprint when all seven return.</p>
+
+  <!-- ============ SNIPPET 2: Blueprint section excerpt (NEW v2) ============ -->
+  <div class="snippet">
+    <div class="snippet-head">
+      <span>Snippet · Blueprint §1 Problem Reframe (excerpt)</span>
+      <span class="tag">live output</span>
+    </div>
+    <div class="snippet-body">
+      <p class="meta">From the Blueprint emitted for a portfolio-evaluation intake. Labels (known / inferred / uncertain / recommended) appear inline as pills.</p>
+
+      <p><span class="label-pill">known</span> The product's currency is friction-defeat — "do the monthly review at all" — not signal accuracy. PURPOSE §7.3 (≥1 non-obvious signal per run) and §7.2 (advisor-defensible) are downstream constraints conditional on the run happening. The atomic-unit scope-lock, single-trigger UX, and append-only signals tables all serve friction-defeat.</p>
+
+      <p><span class="label-pill">known</span> Directional asymmetry is the second-order constraint: AI is confidently opinionated on reversible signals (Hold / Trim / Buy) but barred from irreversible signals (Sell / Switch / Exit). The Sell-gate is the irreversibility firewall — not a hedge, a hard rule.</p>
+
+      <p><span class="label-pill">recommended</span> Spine = friction-defeat → measured by Cadence Guardian (new persona). AI agents do all enrichment + analysis + signal proposal. User gates only at the irreversibility firewall + concentration-asymmetric positions.</p>
+
+      <p><span class="label-pill">uncertain</span> ×5: Sell-gate tier boundary · run-frequency adherence threshold · non-obvious signal rate floor · cross-check disagreement protocol · Material/Noise edge cases.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gates">
+  <span class="roman">Chapter VIII</span>
+  <h2>The Six Quality Gates</h2>
+
+  <p>Two checkpoints: Gate 1 after Blueprint composition; Gate 2 after PRD composition. Each gate runs the six checks. A failing criterion has an <code>owning_lens</code> — the gate auditor names which lens needs to fix what. Maximum two loopbacks per artifact; the third FIX becomes a forced pass with the failing criterion routed to Open Questions.</p>
+
+  <ul class="gate-list">
+    <li><span class="num">QG1</span><strong>Loop integrity.</strong>
+      <p>Loop has a name, a step count, and every step has a persona owner. No orphaned steps. Owning lens: L3 or L4.</p></li>
+    <li><span class="num">QG2</span><strong>Decoration test.</strong>
+      <p>Every persona / capability / stored field / human intervention / risk named in any lens has a corresponding row in the Runtime Contract Schema. No element is mentioned in narrative without an anchor row. The most common failure mode in early runs. Owning lens: the lens that introduced the unrowed element.</p></li>
+    <li><span class="num">QG3</span><strong>Anti-pattern check.</strong>
+      <p>Zero <code>must-be-human</code> on routine analytical execution steps. Humans appear only at irreversibility / ethical / out-of-distribution / data-availability. Owning lens: L4.</p></li>
+    <li><span class="num">QG4</span><strong>Capability adequacy.</strong>
+      <p>Every persona has a reasoning depth, a model tier (or "deterministic"), a memory scope, and an evaluation anchor (or explicit <code>uncertain</code>). Owning lens: L5.</p></li>
+    <li><span class="num">QG7</span><strong>Honesty contract.</strong>
+      <p>Every risk has a detection signal and an escalation path. Failed enrichment surfaces explicitly. No silent drops. "No data" is a valid output, never a hidden one. Owning lens: L7.</p></li>
+    <li><span class="num">QG8</span><strong>Implementation creep.</strong>
+      <p>No stack recommendations, vendor selections, code, pseudocode, or framework picks for the system being designed. (Recommendations about the AI's own model tier are allowed — those are capability dimensions, not target-system stack choices.) Owning lens: at Gate 1, the lens that introduced the language; at Gate 2, the Composer.</p></li>
+  </ul>
+
+  <p>Three gates from the original spec (QG-5 calibration anchor, QG-6 independent evaluator, QG-9 authentic evidence) are deferred to v2 of the discipline.</p>
+</section>
+
+<section id="composer">
+  <span class="roman">Chapter IX</span>
+  <h2>PRD Composer &amp; Emit</h2>
+
+  <p>The PRD composer assembles the 10-section PRD from the Blueprint plus the state buffer. Sections, in order:</p>
+
+  <ol class="steps">
+    <li><strong>Executive Summary.</strong><p>One paragraph. The reframed problem and the AI-first response.</p></li>
+    <li><strong>Problem Statement (Reframed).</strong><p>From Blueprint §1.</p></li>
+    <li><strong>AI Persona Specifications.</strong><p>From Blueprint §2. Name, responsibility, I/O contracts, capability tier, dependencies.</p></li>
+    <li><strong>Workflow Design.</strong><p>From Blueprint §3. Step-numbered spec with branch and loop semantics.</p></li>
+    <li><strong>Human Touchpoint Registry.</strong><p>Every must-be-human and human-optional interaction. Trigger condition, input shown to human, decision expected, downstream effect.</p></li>
+    <li><strong>Functional Requirements (by persona).</strong><p>Per-persona requirement list. Each testable.</p></li>
+    <li><strong>Non-Functional Requirements.</strong><p>Latency, throughput, accuracy thresholds, observability, security, compliance, cost envelope.</p></li>
+    <li><strong>Risks &amp; Mitigations.</strong><p>From Blueprint §6. Paired.</p></li>
+    <li><strong>Success Metrics.</strong><p>Leading and lagging. Tied to the user's Stage 1 success definition.</p></li>
+    <li><strong>Open Questions.</strong><p>Everything still in the uncertain column at write time. Plus any criteria that ended Gate 1 or Gate 2 in a forced pass.</p></li>
+  </ol>
+
+  <!-- ============ SNIPPET 3: PRD §3 persona spec excerpt (NEW v2) ============ -->
+  <div class="snippet">
+    <div class="snippet-head">
+      <span>Snippet · PRD §3 AI Persona Specification (one persona)</span>
+      <span class="tag">live output</span>
+    </div>
+    <div class="snippet-body">
+      <p class="meta">Excerpted from the PRD emitted for a research-tool intake. One persona shown of ten.</p>
+
+      <h5>P5 — Verifier (release-gate persona)</h5>
+      <p><strong>Stance:</strong> β (judgment-bearing). <strong>Origin tag:</strong> LLM. <strong>Tier:</strong> Sonnet (Opus override if calibration drifts &lt; 85%).</p>
+
+      <p><strong>Inputs.</strong> All claims_map from Writers (per-section) + source_pack.json + 30-anchor calibration set.</p>
+
+      <p><strong>Outputs.</strong> verification_report.json — {claims: [{claim_id, status: corroborated|uncorroborated|contradicted, anchor_agreement?}], uncorroborated_pct, calibration_score}. Writes <code>evidence</code>, <code>exception</code>, <code>control-check</code>, <code>stage-transition</code> only. Never writes <code>metric</code>, <code>decision</code>, or <code>signature</code> (origin-vs-category guard).</p>
+
+      <p><strong>Release gate.</strong> BLOCKS release if <code>agreement_pct &lt; 85%</code> OR <code>false_corroborated_pct ≥ 10%</code> on any regime (evergreen / current / contested). Re-runs in CI on every Verifier prompt change; not bypassable.</p>
+
+      <p><strong>Tool access.</strong> SDK only. <strong>NO web</strong> — verification against source_pack only (sealed evidence).</p>
+
+      <p><strong>Handoff trigger.</strong> Release-gate fail → recalibration (meta-loop, must-be-human).</p>
+
+      <p class="meta">Each of the other nine personas in this PRD gets the same structured spec. Cross-references to NFRs (NFR-1 trust contract; NFR-15 renderer property test), risks (R1 Verifier rubber-stamp), and human touchpoints (H6 release-gate recalibration) all appear in their respective sections.</p>
+    </div>
+  </div>
+
+  <p>Emit is must-be-human. The tool asks "Approve emit?" before writing. Two markdown files land in <code>outputs/</code> with date-and-slug names (<code>YYYY-MM-DD_&lt;slug&gt;_blueprint.md</code> and <code>YYYY-MM-DD_&lt;slug&gt;_PRD.md</code>). The tool never overwrites — on collision, it increments to <code>_v2</code>, <code>_v3</code>. Optional session log captures the full pipeline state buffer.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- PART FOUR — FOUR β-PATTERNS                                   -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part Four</p>
+  <h2 class="part-title">The Four β-Patterns</h2>
+  <p class="part-blurb">Four real intakes, four FIT verdicts, four <em>different</em> shapes of β-push. In each case the discipline surfaced a new persona the existing artifacts hadn't named.</p>
+</div>
+
+<section id="case-tutor">
+  <span class="roman">Chapter X · Case Study One</span>
+  <h2>The Tutor — Dual-Anchor Pattern</h2>
+
+  <div class="case">
+    <p class="case-label">Problem class</p>
+    <h3>Personal-use AI tutor for a single learner, with parental trust as the binding constraint</h3>
+
+    <div class="case-row"><div class="k">Intake state</div><div class="v">Existing app, fully built, AI pipeline shipped, second-version PRD locked. The kind of intake that <em>looks</em> like it doesn't need reframing.</div></div>
+    <div class="case-row"><div class="k">Surface framing</div><div class="v">"Multi-pass AI tutor with Socratic dialogue and source-fidelity check."</div></div>
+    <div class="case-row"><div class="k">Synthesis offered</div><div class="v">"The product's currency is fidelity-as-trust, not pedagogy. The pipeline exists so the parent can leave the child alone with it and know nothing was hallucinated."</div></div>
+    <div class="case-row"><div class="k">User correction</div><div class="v"><strong>Both co-equal.</strong> Pedagogy and fidelity are equal anchors, not subordinate. Reframe carried two β spines.</div></div>
+    <div class="case-row"><div class="k">β-push surfaced</div><div class="v"><strong>α-to-β upgrade at the fidelity seat.</strong> The pre-existing system emitted a binary verified-or-flagged signal. The reframe upgraded it to natural-language <code>supported | implied | unsupported | contradicted</code> reasoning, routed to the parent with structured rationale rather than just a flag.</div></div>
+    <div class="case-row"><div class="k">What this pattern teaches</div><div class="v">When the user resists collapsing two co-equal constraints into one, honor the resistance. The dual-anchor reframe forces both seats to be β, even if the original design only treated one as judgment-bearing.</div></div>
+  </div>
+</section>
+
+<section id="case-portfolio">
+  <span class="roman">Chapter XI · Case Study Two</span>
+  <h2>The Portfolio — Friction-Defeat + Directional Asymmetry</h2>
+
+  <div class="case">
+    <p class="case-label">Problem class</p>
+    <h3>Personal-use periodic review tool over ~60 holdings, with the actual failure mode being "the review never gets done"</h3>
+
+    <div class="case-row"><div class="k">Intake state</div><div class="v">Mid-build. Charter explicit; scope locked to atomic-unit (single holding). Pre-existing scripted pipeline that was halfway through being re-stanced as an agent society.</div></div>
+    <div class="case-row"><div class="k">Surface framing</div><div class="v">"Single-trigger CLI tool that ingests data and produces per-holding signals."</div></div>
+    <div class="case-row"><div class="k">Synthesis offered</div><div class="v">"The spine is friction-defeat — do the monthly review at all — gated by directional asymmetry: AI confident on reversible signals (Hold / Trim / Buy), barred from irreversible signals (Sell / Switch / Exit)."</div></div>
+    <div class="case-row"><div class="k">User correction</div><div class="v">None. Synthesis accepted as primary.</div></div>
+    <div class="case-row"><div class="k">β-push surfaced</div><div class="v"><strong>New persona introduction — a Cadence Guardian.</strong> No persona in the prior design owned run-frequency observability. The reframe added a β seat that tracks whether the monthly run actually happens, surfaces skipped months, drives re-engagement. The success metric (run-frequency adherence) becomes measurable.</div></div>
+    <div class="case-row"><div class="k">What this pattern teaches</div><div class="v">When the user's success signal is behavioral ("I actually run it"), a new observability persona that <em>owns</em> the signal becomes necessary. The signal cannot measure itself.</div></div>
+  </div>
+</section>
+
+<section id="case-regulated">
+  <span class="roman">Chapter XII · Case Study Three</span>
+  <h2>The Regulated Workflow — Bounded-β-by-Regulation</h2>
+
+  <div class="case">
+    <p class="case-label">Problem class</p>
+    <h3>Bank-grade lifecycle platform with existing FRD program plus parallel build with codified invariants</h3>
+
+    <div class="case-row"><div class="k">Intake state</div><div class="v">Mid-FRD authoring (seven stage sections drafted of twenty-one). Parallel codebase enforcing ten property-based invariants from the FRD principles. The intake with the most formalized AI-First posture in the set.</div></div>
+    <div class="case-row"><div class="k">Surface framing</div><div class="v">"AI-First lifecycle with three orchestrated engines (policy + statistical + LLM), strict decision-rights matrix, dual-control on irreversible actions."</div></div>
+    <div class="case-row"><div class="k">Synthesis offered</div><div class="v">"Velocity inside defensibility, gated by in-distribution humility — three co-equal anchors. The FRD has velocity + defensibility; humility is missing as an explicit pre-loop gate."</div></div>
+    <div class="case-row"><div class="k">User correction</div><div class="v">None. Three-anchor framing accepted.</div></div>
+    <div class="case-row"><div class="k">β-push surfaced</div><div class="v"><strong>New persona introduction — an In-Distribution Classifier.</strong> A pre-loop persona that routes each case to AI-prep lifecycle vs. human-lead-from-scratch <em>before</em> any other agent fires. Out-of-distribution work (bespoke structures, distressed restructuring) gets pushed to humans because the hallucination cost exceeds the drafting saving.</div></div>
+    <div class="case-row"><div class="k">What this pattern teaches</div><div class="v">In regulated domains, the AI-First doctrine is met by a different pattern — <strong>bounded-β-by-regulation</strong>. Human exceptions are defined by capital and statutory mandate, not by ad-hoc reviewer preference. The doctrine bar is met because every human surface falls in the irreversibility class. The <em>source</em> of that classification is external regulation.</div></div>
+  </div>
+</section>
+
+<section id="case-research">
+  <span class="roman">Chapter XIII · Case Study Four</span>
+  <h2>The Research Tool — Trusted-Curiosity-Capture, Evidence-Contract</h2>
+
+  <div class="case">
+    <p class="case-label">Problem class</p>
+    <h3>Personal-use CLI research assistant whose reason for existing is "every claim ships with a source"</h3>
+
+    <div class="case-row"><div class="k">Intake state</div><div class="v">Live build. AGENTS.md formalized coding rules. CONSEQUENCES.md locked an iron rule — "every AI-emitted field has non-empty consequence; no decoration ships" — plus a Verifier release gate (≥85% agreement on a 30-anchor calibration set, BLOCK on fail).</div></div>
+    <div class="case-row"><div class="k">Surface framing</div><div class="v">"Eight-persona pipeline that turns a topic into a sourced HTML briefer."</div></div>
+    <div class="case-row"><div class="k">Synthesis offered</div><div class="v">"Trusted-curiosity-capture gated by evidence-contract. The baseline (generic AI chat) is fluent but ungrounded. The tool's reason for existing is that every claim ships with a source, every uncorroborated assertion ships with a warning marker, and the Verifier release gate blocks deploy when the contract can't be guaranteed."</div></div>
+    <div class="case-row"><div class="k">User correction</div><div class="v">None. Synthesis accepted.</div></div>
+    <div class="case-row"><div class="k">β-push surfaced</div><div class="v"><strong>New persona introduction — a Knowledge Persistence Tracker.</strong> Cross-briefer observability seat. Reads per-briefer feedback files plus quiz outcomes plus re-open events. Closes the loop output → outcome by surfacing "topics that didn't stick" and "subtopics consistently quizzed poorly across briefers." Not in the existing design.</div></div>
+    <div class="case-row"><div class="k">What this pattern teaches</div><div class="v">The intake with the fewest human-bound surfaces (two — topic input and release-gate recalibration). When the doctrine is honored end-to-end, the β-push is rarely about adding gates. It's about adding observability seats that <em>measure</em> whether the doctrine is producing the intended outcome.</div></div>
+  </div>
+
+  <p class="wide" style="margin-top: 32px;">Four intakes, four FIT verdicts, four different β-additions. The pattern across all four: the live tool's Stage 1 synthesis check surfaced a design contribution beyond what the existing artifacts had named. Not because the tool was inventing things — because the forced-choice synthesis check surfaces seats that exist in the user's intent but not yet in the user's documentation.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- PART FIVE — LEARNINGS                                         -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part Five</p>
+  <h2 class="part-title">Cross-Discipline Learnings</h2>
+  <p class="part-blurb">Seven takeaways that emerged across building the tool and running four real intakes.</p>
+</div>
+
+<section id="learnings">
+  <span class="roman">Chapter XIV</span>
+  <h2>Seven Learnings</h2>
+
+  <div class="learning">
+    <p class="learning-id">Learning 1</p>
+    <h3>Doc drift is the rule, not the exception</h3>
+    <p>In three of four intakes, the documented charter contradicted either reality (the build had moved on) or itself (two PURPOSE files, the older one stale). Stage 1 interrogation surfaces the drift before it propagates into the reframe. Don't ratify the doc; verify against the current state.</p>
+  </div>
+
+  <div class="learning">
+    <p class="learning-id">Learning 2</p>
+    <h3>Code-only intakes shift Stage 1's job</h3>
+    <p>When there's no charter, the code embodies an implicit design opinion. That opinion may directly contradict what the user actually wants. The job of Stage 1 in that case is to <em>construct</em> intent via trust-contract and honesty-contract questions, not to ratify the code's embodied opinion. The drift category becomes "code-embodied opinion vs. stated intent" rather than "doc drift."</p>
+  </div>
+
+  <div class="learning">
+    <p class="learning-id">Learning 3</p>
+    <h3>Targeted β is a valid stance</h3>
+    <p>When a system is already partly AI-First (existing agent pipeline, some β seats in place), the forced choice isn't "β or not." It's "which seat upgrades?" Wholesale β often regresses operationally (more cost, more latency, less debuggability, no quality lift). The right move is to identify the thinnest place where rules approximate judgment and promote only that seat. Mechanical filtering stays Python. Render stays template.</p>
+  </div>
+
+  <div class="learning">
+    <p class="learning-id">Learning 4</p>
+    <h3>The synthesis check surfaces what documentation hadn't</h3>
+    <p>Across all four intakes, every new design contribution surfaced at the FR-1.4 synthesis check — the moment where the tool restates the user's problem in language the user did not supply and asks "is this accurate?" Without that check, Stage 2 just lenses the user's existing framing. With it, Stage 2 lenses a sharpened framing the user just confirmed.</p>
+  </div>
+
+  <div class="learning">
+    <p class="learning-id">Learning 5</p>
+    <h3>Document the gaps in release notes, not in caveats later</h3>
+    <p>The v1 ship included two release-notes acknowledgments — the WRONG-STANCE inseparable advisory is hand-deletable in the artifact (true inseparability deferred); the fixture-suite gate-blocking activates at twenty fixtures but isn't wired into the live pipeline. Both got documented, not hidden. Release notes with honest gaps build more trust than feature claims that need quiet caveats later.</p>
+  </div>
+
+  <div class="learning">
+    <p class="learning-id">Learning 6</p>
+    <h3>The doctrine bar is met by different patterns in different domains</h3>
+    <p>Four FIT intakes, four different shapes of FIT: dual-anchor (Tutor), friction-defeat with asymmetry (Portfolio), bounded-β-by-regulation (Regulated Workflow), pure AI-First with evidence-contract (Research Tool). The doctrine is single-rule; the patterns honoring it are domain-specific. Don't pattern-match a new intake to a prior one; let Stage 1 surface its own shape.</p>
+  </div>
+
+  <div class="learning">
+    <p class="learning-id">Learning 7</p>
+    <h3>Human-touchpoint count is the taxonomic signal</h3>
+    <p>Across the four intakes, the must-be-human count ranged from two (Research Tool) to thirteen (Regulated Workflow). The count itself is a useful taxonomic signal for "how AI-First is this, really." Low counts signal halt-only humans. High counts signal regulator-defined exception classes (still doctrine-compliant if every touchpoint passes the exception-class test). Middle counts (four in both Tutor and Portfolio) signal mixed reversibility surfaces.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PART SIX — INSTALL + USAGE                                    -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part Six</p>
+  <h2 class="part-title">Practitioner Setup</h2>
+  <p class="part-blurb">How to install the tool, run your first intake, and recognize when you should not use it.</p>
+</div>
+
+<section id="install">
+  <span class="roman">Chapter XV</span>
+  <h2>Install</h2>
+
+  <p>The tool ships as a Claude Code skill. It runs inside Claude Code and uses Claude Code's sub-agent infrastructure for parallel lens dispatch.</p>
+
+  <h4>Prerequisites</h4>
+  <ul class="lens-list">
+    <li><span class="num">P1</span><strong>Claude Code installed and configured.</strong>
+      <p>Available on macOS, Windows, and Linux. Either standalone install or via Claude Code IDE extensions (VS Code, JetBrains).</p></li>
+    <li><span class="num">P2</span><strong>Working directory with read access to your intake.</strong>
+      <p>The intake can be a single problem statement, a folder of project docs, or a code-only repository. The tool reads what's there; it doesn't require a specific structure.</p></li>
+    <li><span class="num">P3</span><strong>Write access to an <code>outputs/</code> folder.</strong>
+      <p>Default location is <code>outputs/</code> relative to your current working directory. The tool creates the folder if missing.</p></li>
+  </ul>
+
+  <h4>Install</h4>
+  <pre class="code-block"><span class="c"># Clone the build repo (or copy the skill folder)</span>
+git clone &lt;blueprint-tool-repo&gt; ~/.claude/skills/blueprint
+
+<span class="c"># Verify the skill is recognized</span>
+claude /blueprint --help</pre>
+
+  <p>Installation is currently manual symlink. Future versions will ship as a plugin package.</p>
+</section>
+
+<section id="usage">
+  <span class="roman">Chapter XVI</span>
+  <h2>First Run</h2>
+
+  <p>Start a Claude Code session in the working directory containing your intake. Invoke the skill:</p>
+
+  <pre class="code-block">/blueprint</pre>
+
+  <p>The tool reads whatever is in the directory, restates the intake back to you in one sentence, flags what's uncertain, and starts Stage 1 interrogation.</p>
+
+  <h4>What to expect</h4>
+
+  <ol class="steps">
+    <li><strong>Intake restatement.</strong><p>One sentence summary of what the tool thinks you're building, with explicit <code>uncertain</code> flags for anything ambiguous.</p></li>
+    <li><strong>Five to six interrogation questions, one at a time.</strong><p>Pop-up format. Two options plus a recommendation per question (or three; never five). Includes one disconfirming question and one success-surfacing question.</p></li>
+    <li><strong>Synthesis check.</strong><p>The tool restates the core constraint in language you did not supply, then asks a forced-choice question: "Is that accurate?" If you say no, the payload updates and you re-synthesize.</p></li>
+    <li><strong>Lens 1 verdict.</strong><p>FIT, WRONG-STANCE, or EDGE. Counts shown. Reframe surfaced with labels.</p></li>
+    <li><strong>Wave A dispatch.</strong><p>Three sub-agents fire in parallel (Persona Map, Capability, Risk Audit). You see each return individually.</p></li>
+    <li><strong>Wave B dispatch.</strong><p>Loop Architect runs.</p></li>
+    <li><strong>Wave C dispatch.</strong><p>Role Definer + State Modeler run in parallel.</p></li>
+    <li><strong>Gates 1 + 2.</strong><p>Self-pass typically. On failure, the tool re-dispatches the owning lens. Maximum two loopbacks per gate.</p></li>
+    <li><strong>Emit approval.</strong><p>The tool asks "Approve emit?" before writing. Two files land in <code>outputs/</code>: Blueprint markdown + PRD markdown, both named <code>YYYY-MM-DD_&lt;slug&gt;_&lt;kind&gt;.md</code>.</p></li>
+  </ol>
+
+  <h4>Typical session length</h4>
+  <p>Twenty to forty minutes end-to-end. Stage 1 takes the longest because it's interactive. Stage 2 dispatch + emit usually under ten minutes.</p>
+
+  <h4>Cost</h4>
+  <p>Roughly five to fifteen dollars per intake depending on intake size (lens sub-agents do most of the token spend). The discipline produces thinking artifacts, not code — token cost is the only operating cost.</p>
+</section>
+
+<section id="when">
+  <span class="roman">Chapter XVII</span>
+  <h2>When to Use, When Not To</h2>
+
+  <div class="twocol">
+    <div class="col">
+      <h4>Use it when</h4>
+      <ul>
+        <li>You're starting a new AI-first product and want to lock the design intent before code</li>
+        <li>You inherited a codebase labeled "AI-First" and you suspect it's actually AI-augmented</li>
+        <li>You have a PRD that's drifted from reality and need to re-baseline</li>
+        <li>You're about to add a major surface (new agent, new workflow phase) and want to verify it honors the doctrine</li>
+        <li>You're presenting an AI architecture for review and need a defensible reframe</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Don't use it when</h4>
+      <ul>
+        <li>You need code generated. This tool produces no code, ever</li>
+        <li>You need a tech stack recommendation. The tool blocks stack picks for the system being designed</li>
+        <li>The problem is genuinely not AI-First — a simple CRUD app, a one-shot script. The doctrine doesn't apply</li>
+        <li>You want validation that your design is good. The tool tells you when the doctrine is being violated, even if politely</li>
+        <li>You want to skip Stage 1. The tool blocks</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4>WRONG-STANCE intakes are not failures</h4>
+  <p>If the tool verdicts WRONG-STANCE — your system is actually AI-augmented, not AI-First — it still produces a full Blueprint and PRD. The artifact gets an inseparable advisory header at the top that labels it as the stance it actually is. This is intentional. You may be deliberately building an AI-augmented system, and that's a legitimate choice. The discipline's job is to label, not to reject.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- PART SEVEN — CLOSE                                            -->
+<!-- ============================================================ -->
+<div class="part-divider">
+  <p class="part-label">Part Seven</p>
+  <h2 class="part-title">Closing</h2>
+  <p class="part-blurb">The exit criterion, and an honest note on what the discipline doesn't do.</p>
+</div>
+
+<section id="close">
+  <span class="roman">Chapter XVIII</span>
+  <h2>The Exit Criterion</h2>
+
+  <p>The discipline is finished — by its own definition — when an external practitioner can install the tool, run one of their own intakes, and produce a Blueprint + PRD that passes all six Quality Gates on first emit, using only this playbook. No author intervention. No private context.</p>
+
+  <p>If you ran the tool against your own problem and emitted both artifacts cleanly, the discipline worked. The artifacts are yours to use however you want — as input to architecture review, as RFP scaffolding, as a baseline for the development team, as a way to explain to a non-technical stakeholder what AI-First actually means for your system.</p>
+
+  <p>If you ran the tool and it kept blocking Stage 1, that's also the discipline working. Skipping interrogation produces generic output. The tool's block is the feature.</p>
+
+  <h4>What the discipline doesn't do</h4>
+  <p>It doesn't pick your stack. It doesn't write your code. It doesn't validate that your AI-First design is <em>good</em> — it validates that it honors the doctrine. A bad AI-First design can pass all six gates; the discipline tells you the stance, not the quality.</p>
+
+  <p>It also doesn't replace senior judgment. The tool surfaces the seat where rules approximate judgment. It does not — and cannot — tell you whether your judgment about that seat is right. The Blueprint is a thinking artifact, not a verdict.</p>
+
+  <h4>Where to go from here</h4>
+  <p>Run it. On a real problem. The four case studies in Part Four are examples of what the tool produces — they're not templates to copy. Your intake will produce its own pattern.</p>
+
+  <blockquote>
+    The discipline is most useful on problems where the team thinks they already have an AI-First design and the tool reveals which seats still aren't honest.
+    <cite>From Chapter II — what four real intakes taught me</cite>
+  </blockquote>
+</section>
+
+<footer class="colophon">
+  <span>The AI-First Application Development Blueprint</span>
+  <span>The Playbook · <span class="ver">v2.0</span> · 2026-05-17</span>
+</footer>
+
+</main>
+</div>
+
+<button class="back-top" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+
+<script>
+  // === Scroll progress bar ===
+  const progressEl = document.getElementById("progress");
+  const backTopBtn = document.getElementById("backTop");
+  const heroH1 = document.querySelector("h1");
+
+  function updateProgress() {
+    const doc = document.documentElement;
+    const scrollTop = doc.scrollTop || document.body.scrollTop;
+    const scrollHeight = doc.scrollHeight - doc.clientHeight;
+    const pct = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+    progressEl.style.transform = "scaleX(" + pct + ")";
+
+    // Show back-to-top after scrolling past hero
+    if (scrollTop > 600) {
+      backTopBtn.classList.add("show");
+    } else {
+      backTopBtn.classList.remove("show");
+    }
+  }
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  // === Back-to-top click ===
+  backTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // === Sidebar active section highlighting ===
+  const sidebarLinks = document.querySelectorAll("aside.sidebar li a[data-anchor]");
+  const sectionMap = new Map();
+  sidebarLinks.forEach(link => {
+    const id = link.getAttribute("data-anchor");
+    const sec = document.getElementById(id);
+    if (sec) sectionMap.set(sec, link);
+  });
+
+  if ("IntersectionObserver" in window && sectionMap.size > 0) {
+    const obs = new IntersectionObserver((entries) => {
+      // Pick the topmost intersecting entry
+      let topMost = null;
+      let topMostY = Infinity;
+      entries.forEach(e => {
+        if (e.isIntersecting && e.boundingClientRect.top < topMostY) {
+          topMost = e.target;
+          topMostY = e.boundingClientRect.top;
+        }
+      });
+      if (topMost) {
+        sidebarLinks.forEach(l => l.classList.remove("active"));
+        const link = sectionMap.get(topMost);
+        if (link) link.classList.add("active");
+      }
+    }, {
+      rootMargin: "-20% 0px -60% 0px",
+      threshold: 0
+    });
+
+    sectionMap.forEach((_, sec) => obs.observe(sec));
+  }
+</script>
+
+</body>
+</html>
